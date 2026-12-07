@@ -1,161 +1,207 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-<meta name="theme-color" content="#1C2321">
-<link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<title>تسجيل الدخول - نظام الفقاسة</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة الفقاسة</title>
 <style>
-  :root{
-    --ink:#1C2321; --ink-soft:#2A322F; --paper:#F2EDE4; --paper-dim:#E7E0D3;
-    --amber:#C98A3B; --amber-soft:#E4B476; --teal:#3E6259; --red:#B33A3A; --red-soft:#E7C6C1;
-    --line:#3A423F; --line-light:#D9D0BE;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  html,body{height:100%;}
-  body{
-    font-family:'Cairo',sans-serif;
-    background:radial-gradient(circle at 30% 20%, #2A332F 0%, #1C2321 60%);
-    color:var(--paper);
-    min-height:100vh;
-    display:flex;align-items:center;justify-content:center;
-    padding:20px;
-  }
-  .login-card{
-    background:var(--paper); color:var(--ink);
-    width:100%;max-width:380px;
-    border-radius:14px;padding:34px 30px;
-    box-shadow:0 20px 60px rgba(0,0,0,.4);
-  }
-  .brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:26px;}
-  .brand-mark{
-    width:52px;height:52px;border-radius:12px;
-    background:linear-gradient(155deg,var(--amber),var(--amber-soft));
-    display:flex;align-items:center;justify-content:center;
-    font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--ink);font-size:20px;
-  }
-  .brand h1{font-size:17px;font-weight:700;}
-  .brand p{font-size:12px;color:#8A9089;margin-top:2px;}
-
-  .field{margin-bottom:15px;}
-  .field label{display:block;font-size:12.5px;font-weight:600;color:#5E655E;margin-bottom:6px;}
-  .field input{
-    width:100%;padding:11px 13px;border:1px solid var(--line-light);border-radius:8px;
-    font-family:inherit;font-size:14px;background:#fff;color:var(--ink);outline:none;
-    transition:border-color .15s;
-  }
-  .field input:focus{border-color:var(--amber);}
-
-  .btn-login{
-    width:100%;background:var(--amber);color:var(--ink);border:none;
-    padding:12px;border-radius:8px;font-weight:700;font-size:14.5px;
-    cursor:pointer;font-family:inherit;margin-top:6px;transition:filter .15s;
-  }
-  .btn-login:hover{filter:brightness(1.08);}
-  .btn-login:disabled{opacity:.6;cursor:not-allowed;}
-
-  .error-box{
-    background:var(--red-soft);color:#7A2424;font-size:12.5px;font-weight:600;
-    padding:10px 12px;border-radius:8px;margin-bottom:14px;display:none;
-  }
-  .error-box.show{display:block;}
-
-  .foot-note{text-align:center;font-size:11.5px;color:#9AA097;margin-top:18px;}
-  .spinner{
-    display:inline-block;width:14px;height:14px;border:2px solid rgba(28,35,33,.3);
-    border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite;
-    vertical-align:middle;margin-inline-end:6px;
-  }
-  @keyframes spin{to{transform:rotate(360deg);}}
+:root{--bg:#0b1530;--c:#13224a;--c2:#1c3068;--t:#e8eeff;--m:#8fa3d6;--a:#38bdf8;--g:#34d399;--y:#fbbf24;--r:#f87171;--p:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font-family:Tahoma,"Segoe UI",system-ui,sans-serif;font-size:15px}
+header{background:linear-gradient(90deg,#1d4ed8,#0ea5e9);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+header h1{margin:0;font-size:22px}
+nav{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{border:0;border-radius:10px;padding:10px 16px;color:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;opacity:.55}
+nav button.on{opacity:1;outline:2px solid #fff3}
+main{padding:0 16px 40px;max-width:1200px;margin:auto}
+h2{margin:18px 0 10px;font-size:18px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.k{border-radius:14px;padding:16px;color:#fff}
+.k b{display:block;font-size:26px;margin-top:4px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.cd{background:var(--c);border-radius:14px;padding:16px}
+.cd h3{margin:0 0 12px;font-size:15px;color:var(--m)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--c);border-radius:12px;overflow:hidden}
+th{background:var(--c2);color:var(--m);font-weight:700;text-align:right;padding:10px;white-space:nowrap}
+td{padding:9px 10px;border-top:1px solid #ffffff14;white-space:nowrap}
+tr.tot td{background:var(--c2);font-weight:700}
+button{font:inherit;background:var(--c2);color:var(--t);border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--a);color:#03233a;font-weight:700}
+button.d{background:#7f1d1d}
+.ac{display:flex;gap:6px}
+.bar{display:flex;align-items:center;gap:8px;margin:8px 0}
+.bar span{width:60px;color:var(--m)}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--a);min-width:2px}
+.bar u{text-decoration:none;font-size:13px}
+.al{padding:9px 12px;border-radius:10px;margin-bottom:8px;background:#ffffff0d;border-inline-start:4px solid var(--y)}
+.al.r{border-color:var(--r)}.al.ok{border-color:var(--g)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+.top h2{margin:0}
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pill{padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700}
+.good{background:#064e3b;color:#6ee7b7}.warn{background:#78350f;color:#fcd34d}.bad{background:#7f1d1d;color:#fca5a5}
+#m{display:none;position:fixed;inset:0;background:#000a;z-index:20;align-items:center;justify-content:center;padding:14px}
+#m.on{display:flex}
+.box{background:var(--c);border-radius:16px;padding:20px;width:100%;max-width:420px;max-height:92vh;overflow:auto}
+.box h3{margin:0 0 12px}
+label{display:block;margin-bottom:10px;color:var(--m);font-size:13px}
+input,select{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #ffffff25;background:var(--bg);color:var(--t);font:inherit}
+.se{max-width:300px;margin-bottom:10px}
+.lg{font-size:12px;color:var(--m);margin-top:30px;text-align:center}
+@media print{nav,button,header .no,.top button{display:none!important}body{background:#fff;color:#000}table,td,th{color:#000;background:#fff}}
+@media(prefers-reduced-motion:no-preference){.k{animation:up .5s both}@keyframes up{from{opacity:0;transform:translateY(10px)}}}
 </style>
 </head>
 <body>
+<header><h1>🐣 لوحة إدارة الفقاسة</h1><div class="no" id="dt"></div></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<div id="m"></div>
+<script>
+const $=s=>document.querySelector(s),n=x=>(+x||0).toLocaleString('en-US'),pc=(a,b)=>b>0?a/b*100:0,f1=x=>x.toFixed(1)+'%';
+const id=()=>Math.random().toString(36).slice(2,9),today=new Date().toISOString().slice(0,10);
+const addD=(d,k)=>d?new Date(+new Date(d)+k*864e5).toISOString().slice(0,10):'';
+const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
-<div class="login-card">
-  <div class="brand">
-    <div class="brand-mark">فق</div>
-    <h1>نظام إدارة الفقاسة</h1>
-    <p>سجّل الدخول للمتابعة</p>
-  </div>
+/* ---------- storage (this is the only part to swap for Firebase) ---------- */
+let S;try{S=JSON.parse(localStorage.getItem('hm'))}catch(e){}
+function seed(){
+ const st=['P1','P3','P4','P5'].map(x=>({id:id(),name:x})),P={};st.forEach(s=>P[s.name]=s.id);
+ const b=(s,date,age,eggs,chicks,fert)=>({id:id(),st:P[s],date,age,eggs,chicks,fert});
+ const m=[{id:id(),name:'MA5 CLONE30',dpb:2500,alert:50000},{id:id(),name:'IZOVAC CLONE',dpb:2500,alert:50000}];
+ return{st,batches:[b('P1','2026-07-19',30,35400,20720,67.6),b('P1','2026-08-04',35,95448,78540,87.4),b('P1','2026-08-20',38,60336,53410,92),b('P1','2026-09-03',40,61230,50680,89),
+ b('P3','2026-01-22',36,92952,80430,90.2),b('P3','2026-04-14',50,55224,35560,69.7),b('P3','2026-07-07',61,30090,9520,37.2),
+ b('P4','2026-04-26',38,114240,100880,92.8),b('P4','2026-07-23',51,26382,14700,63.4),b('P5','2026-07-29',38,23490,14420,70.9),b('P5','2026-08-12',40,40000,31000,88)],
+ meds:m,supply:[{id:id(),med:m[0].id,date:'2026-07-01',bottles:2037,batch:'A1'},{id:id(),med:m[1].id,date:'2026-06-01',bottles:150,batch:'B2'}],
+ medLog:[{id:id(),med:m[0].id,date:'2026-07-05',bottles:120,chicks:90000,note:'P1'},{id:id(),med:m[1].id,date:'2026-06-23',bottles:36,chicks:85720,note:'P3'}],
+ nit:[{id:id(),date:'2026-11-01',type:'تعبئة',qty:3},{id:id(),date:'2026-11-10',type:'استهلاك',qty:1},{id:id(),date:'2026-11-20',type:'استهلاك',qty:1}],
+ workers:[{id:id(),name:'Soneal',file:'84288',start:'2026-11-20',days:20,back:''}],
+ inv:[{id:id(),code:'896767',name:'CO2 SENSOR',cat:'حساسات',loc:'مخزن 1',qty:12},{id:id(),code:'B12',name:'BATTERY 12V 5AH',cat:'كهرباء',loc:'مخزن 2',qty:2}],
+ issue:[{id:id(),date:'2026-05-24',code:'B12',qty:1,by:'Arone'}]}}
+if(!S)S=seed();
+const save=()=>{try{localStorage.setItem('hm',JSON.stringify(S))}catch(e){}};
 
-  <div class="error-box" id="errorBox"></div>
+/* ---------- field definitions ---------- */
+const F={
+ st:[['name','اسم المحطة','text']],
+ batches:[['date','التاريخ','date'],['age','عمر القطيع (أسبوع)','number'],['eggs','بيض داخل المكنة','number'],['chicks','كتاكيت خارجة','number'],['fert','الخصوبة %','number']],
+ meds:[['name','اسم الدواء','text'],['dpb','جرعات في العبوة','number'],['alert','حد التنبيه (جرعات)','number']],
+ medLog:[['med','الدواء','ref:meds'],['date','التاريخ','date'],['bottles','عبوات مستخدمة','number'],['chicks','عدد الكتاكيت','number'],['note','الوجهة','text']],
+ supply:[['med','الدواء','ref:meds'],['date','التاريخ','date'],['bottles','عبوات واردة','number'],['batch','رقم التشغيلة','text']],
+ nit:[['date','التاريخ','date'],['type','النوع','sel:تعبئة,استهلاك'],['qty','الكمية (دورق)','number']],
+ workers:[['name','الاسم','text'],['file','رقم الملف','text'],['start','بداية الإجازة','date'],['days','مدة الإجازة (يوم)','number'],['back','تاريخ العودة الفعلي','date']],
+ inv:[['code','الكود','text'],['name','اسم الصنف','text'],['cat','النوع','text'],['loc','المكان','text'],['qty','الكمية','number']],
+ issue:[['date','التاريخ','date'],['code','كود الصنف','text'],['qty','الكمية المصروفة','number'],['by','استلمها','text']]};
+const sum=(a,f)=>a.reduce((s,x)=>s+(+x[f]||0),0);
+const medName=i=>(S.meds.find(m=>m.id==i)||{}).name||'';
+const stock=m=>sum(S.supply.filter(x=>x.med==m.id),'bottles')-sum(S.medLog.filter(x=>x.med==m.id),'bottles');
+const bal=r=>(+r.qty||0)-sum(S.issue.filter(x=>x.code==r.code),'qty');
+const nitInfo=()=>{const f=sum(S.nit.filter(x=>x.type=='تعبئة'),'qty'),u=S.nit.filter(x=>x.type=='استهلاك'),us=sum(u,'qty'),ds=S.nit.map(x=>x.date).sort(),span=ds.length>1?Math.max(1,dd(ds[0],ds[ds.length-1])):1,avg=us/span,rem=f-us;return{rem,avg,left:avg>0?rem/avg:null}};
+const rate=(a,b)=>`<span class="pill ${pc(a,b)>=80?'good':pc(a,b)>=70?'warn':'bad'}">${f1(pc(a,b))}</span>`;
+const wstat=w=>w.back?'<span class="pill good">رجع للعمل</span>':(addD(w.start,w.days)<today?'<span class="pill bad">متأخر</span>':w.start>today?'<span class="pill warn">لم تبدأ</span>':'<span class="pill warn">في إجازة</span>');
+const X={
+ batches:[['نسبة الفقس',r=>rate(r.chicks,r.eggs)]],
+ meds:[['المخزون (عبوات)',r=>n(stock(r))],['المخزون (جرعات)',r=>n(stock(r)*r.dpb)],['الحالة',r=>stock(r)*r.dpb<r.alert?'<span class="pill bad">قارب على النفاد</span>':'<span class="pill good">كافي</span>']],
+ medLog:[['جرعات مستخدمة',r=>n(r.bottles*((S.meds.find(m=>m.id==r.med)||{}).dpb||0))]],
+ workers:[['العودة المتوقعة',r=>addD(r.start,r.days)],['أيام منذ العودة',r=>r.back?Math.max(0,dd(r.back,today)):'-'],['الحالة',wstat]],
+ inv:[['الرصيد',r=>`<b style="color:${bal(r)<=2?'var(--r)':'var(--g)'}">${bal(r)}</b>`]]};
 
-  <form id="loginForm">
-    <div class="field">
-      <label>البريد الإلكتروني</label>
-      <input type="email" id="email" required autocomplete="username" placeholder="example@email.com">
-    </div>
-    <div class="field">
-      <label>كلمة المرور</label>
-      <input type="password" id="password" required autocomplete="current-password" placeholder="••••••••">
-    </div>
-    <button type="submit" class="btn-login" id="loginBtn">دخول</button>
-  </form>
+/* ---------- generic table + form ---------- */
+const show=(f,v)=>f[2].startsWith('ref:')?medName(v):(v??'');
+function tbl(k,rows){
+ const fs=F[k],ex=X[k]||[];
+ let h='<div class="tw"><table><tr>'+fs.map(f=>'<th>'+f[1]).join('')+ex.map(e=>'<th>'+e[0]).join('')+'<th></tr>';
+ rows.forEach(r=>{h+='<tr>'+fs.map(f=>'<td>'+show(f,r[f[0]])+'</td>').join('')+ex.map(e=>'<td>'+e[1](r)+'</td>').join('')+`<td class="ac"><button onclick="frm('${k}','${r.id}')">✎</button><button class="d" onclick="del('${k}','${r.id}')">🗑</button></td></tr>`});
+ if(!rows.length)h+=`<tr><td colspan="${fs.length+ex.length+1}">لا توجد بيانات. اضغط «إضافة» للبدء.</td></tr>`;
+ return h+'</table></div>'}
+const head=(t,k,pre)=>`<div class="top"><h2>${t}</h2><button class="p" onclick="frm('${k}',null,${pre?`{st:'${pre}'}`:'{}'})">+ إضافة</button></div>`;
+let PRE={};
+function frm(k,rid,pre){
+ PRE=pre||{};const r=rid?S[k].find(x=>x.id==rid):{};
+ const h=F[k].map(f=>{const t=f[2],v=r[f[0]]??'';let i;
+  if(t.startsWith('ref:'))i=`<select name="${f[0]}">`+S[t.slice(4)].map(o=>`<option value="${o.id}" ${o.id==v?'selected':''}>${o.name}</option>`).join('')+'</select>';
+  else if(t.startsWith('sel:'))i=`<select name="${f[0]}">`+t.slice(4).split(',').map(o=>`<option ${o==v?'selected':''}>${o}</option>`).join('')+'</select>';
+  else i=`<input name="${f[0]}" type="${t}" value="${v}" step="any">`;
+  return `<label>${f[1]}${i}</label>`}).join('');
+ $('#m').innerHTML=`<div class="box"><h3>${rid?'تعديل':'إضافة'}</h3>${h}<div class="ac"><button class="p" onclick="sv('${k}','${rid||''}')">حفظ</button><button onclick="cm()">إلغاء</button></div></div>`;
+ $('#m').className='on'}
+const cm=()=>$('#m').className='';
+function sv(k,rid){
+ const o={};F[k].forEach(f=>{const e=$('#m [name='+f[0]+']');o[f[0]]=f[2]=='number'&&e.value!==''?+e.value:e.value});
+ if(rid)Object.assign(S[k].find(x=>x.id==rid),o);else S[k].push({id:id(),...o,...PRE});
+ save();cm();go()}
+function del(k,rid){if(confirm('تأكيد الحذف؟')){S[k]=S[k].filter(x=>x.id!=rid);if(k=='st')S.batches=S.batches.filter(b=>b.st!=rid);save();go()}}
+const flt=e=>{const q=e.value.toLowerCase();e.parentNode.querySelectorAll('tr').forEach((r,i)=>{if(i)r.style.display=r.textContent.toLowerCase().includes(q)?'':'none'})};
 
-  <div class="foot-note">نظام داخلي — الحسابات تُنشأ يدوياً من مدير النظام</div>
-</div>
+/* ---------- views ---------- */
+let V='dash',SEL=null,YR=new Date().getFullYear();
+const TABS=[['dash','الداشبورد','#2563eb'],['st','المحطات','#0891b2'],['med','الأدوية','#7c3aed'],['nit','النيتروجين','#0d9488'],['wk','العمال','#d97706'],['inv','المخزن','#db2777'],['rep','التقارير','#16a34a']];
+const act=()=>S.st.filter(s=>!s.out);
+const sb=sid=>S.batches.filter(b=>b.st==sid).sort((a,b)=>b.date.localeCompare(a.date));
+function alerts(){
+ const A=[];
+ act().forEach(s=>{const l=sb(s.id)[0];if(l&&pc(l.chicks,l.eggs)<70)A.push(['r',`${s.name}: آخر دفعة نسبة فقسها ${f1(pc(l.chicks,l.eggs))} (عمر القطيع ${l.age} أسبوع)`])});
+ S.meds.forEach(m=>{if(stock(m)*m.dpb<m.alert)A.push(['r',`دواء ${m.name} قارب على النفاد: ${n(stock(m)*m.dpb)} جرعة`])});
+ const ni=nitInfo();if(ni.left!==null&&ni.left<=7)A.push(['r',`النيتروجين يكفي حوالي ${Math.max(0,Math.floor(ni.left))} يوم`]);
+ S.workers.forEach(w=>{if(!w.back&&addD(w.start,w.days)<today)A.push(['',`${w.name} لم يسجَّل رجوعه بعد (المتوقع ${addD(w.start,w.days)})`])});
+ S.inv.forEach(i=>{if(bal(i)<=2)A.push(['',`الصنف ${i.name} رصيده ${bal(i)}`])});
+ return A}
+function donut(p,c){const L=2*Math.PI*40;return`<svg viewBox="0 0 100 100" width="140"><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff1a" stroke-width="14"/><circle cx="50" cy="50" r="40" fill="none" stroke="${c}" stroke-width="14" stroke-dasharray="${p/100*L} ${L}" transform="rotate(-90 50 50)" stroke-linecap="round"/><text x="50" y="56" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">${Math.round(p)}%</text></svg>`}
+function bars(items,col){const mx=Math.max(1,...items.map(i=>i[1]));return items.map(i=>`<div class="bar"><span>${i[0]}</span><i style="width:${i[1]/mx*70}%;background:${col}"></i><u>${i[2]}</u></div>`).join('')}
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
-  import {
-    getAuth, signInWithEmailAndPassword, onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+function dash(){
+ const ids=act().map(s=>s.id),B=S.batches.filter(b=>ids.includes(b.st)),E=sum(B,'eggs'),C=sum(B,'chicks'),A=alerts();
+ const yb=S.batches.filter(b=>b.date.startsWith(YR)),ms=MN.map((m,i)=>[m.slice(0,4),sum(yb.filter(b=>+b.date.slice(5,7)==i+1),'chicks'),n(sum(yb.filter(b=>+b.date.slice(5,7)==i+1),'chicks'))]);
+ return`<div class="kp" style="margin-top:6px">
+ <div class="k" style="background:#2563eb">إجمالي البيض<b>${n(E)}</b></div>
+ <div class="k" style="background:#0d9488">إجمالي الكتاكيت<b>${n(C)}</b></div>
+ <div class="k" style="background:#7c3aed">نسبة الفقس الكلية<b>${f1(pc(C,E))}</b></div>
+ <div class="k" style="background:#d97706">محطات تعمل<b>${ids.length}</b></div>
+ <div class="k" style="background:${A.length?'#dc2626':'#16a34a'}">التنبيهات<b>${A.length}</b></div></div>
+ <div class="g2">
+ <div class="cd"><h3>نسبة الفقس الكلية</h3><div style="text-align:center">${donut(pc(C,E),'var(--g)')}</div></div>
+ <div class="cd"><h3>نسبة الفقس لكل محطة</h3>${bars(act().map(s=>{const b=sb(s.id);return[s.name,pc(sum(b,'chicks'),sum(b,'eggs')),f1(pc(sum(b,'chicks'),sum(b,'eggs')))]}),'var(--a)')}</div>
+ <div class="cd"><h3>الكتاكيت شهرياً ${YR}</h3>${bars(ms,'var(--p)')}</div>
+ <div class="cd"><h3>التنبيهات</h3>${A.length?A.map(a=>`<div class="al ${a[0]}">${a[1]}</div>`).join(''):'<div class="al ok">كل شيء تمام، لا توجد تنبيهات.</div>'}</div></div>`}
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyA3CJbQG70wGK2UdBImPYUOgeMMGFst0cg",
-    authDomain: "naif-hatchery.firebaseapp.com",
-    projectId: "naif-hatchery",
-    storageBucket: "naif-hatchery.firebasestorage.app",
-    messagingSenderId: "357172497976",
-    appId: "1:357172497976:web:ec15d713477e980a10a0cd"
-  };
+function stv(){
+ if(SEL){const s=S.st.find(x=>x.id==SEL),b=sb(SEL),E=sum(b,'eggs'),C=sum(b,'chicks');
+  return`<div class="top"><h2>محطة ${s.name}</h2><button onclick="SEL=null;go()">← رجوع</button></div>
+  <div class="kp"><div class="k" style="background:#2563eb">بيض<b>${n(E)}</b></div><div class="k" style="background:#0d9488">كتاكيت<b>${n(C)}</b></div><div class="k" style="background:#7c3aed">نسبة الفقس<b>${f1(pc(C,E))}</b></div></div>
+  ${head('الدفعات','batches',SEL)}${tbl('batches',b)}`}
+ return head('المحطات','st')+'<div class="sc">'+S.st.map(s=>{const b=sb(s.id),E=sum(b,'eggs'),C=sum(b,'chicks');
+  return`<div class="cd" style="${s.out?'opacity:.55':''}"><h3 style="font-size:18px;color:var(--t)">${s.name} ${s.out?'<span class="pill bad">خارج الإنتاج</span>':''}</h3><div>بيض: ${n(E)}</div><div>كتاكيت: ${n(C)}</div><div style="margin:6px 0">نسبة الفقس: ${rate(C,E)}</div><div>${b.length} دفعة</div>
+  <div class="ac" style="margin-top:10px;flex-wrap:wrap"><button class="p" onclick="SEL='${s.id}';go()">فتح</button><button onclick="out('${s.id}')">${s.out?'تشغيل':'إيقاف'}</button><button onclick="frm('st','${s.id}')">✎</button><button class="d" onclick="del('st','${s.id}')">🗑</button></div></div>`}).join('')+'</div>'}
+const out=i=>{const s=S.st.find(x=>x.id==i);s.out=!s.out;save();go()};
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
+const medv=()=>head('الأدوية','meds')+tbl('meds',S.meds)+head('سجل الاستهلاك اليومي','medLog')+tbl('medLog',[...S.medLog].sort((a,b)=>b.date.localeCompare(a.date)))+head('سجل الوارد من الشركة','supply')+tbl('supply',[...S.supply].sort((a,b)=>b.date.localeCompare(a.date)));
+function nitv(){const i=nitInfo();return`<div class="kp" style="margin-top:6px"><div class="k" style="background:#0d9488">المتبقي (دورق)<b>${i.rem.toFixed(1)}</b></div><div class="k" style="background:#2563eb">متوسط الاستهلاك اليومي<b>${i.avg.toFixed(2)}</b></div><div class="k" style="background:${i.left!==null&&i.left<=7?'#dc2626':'#16a34a'}">يكفي لحوالي<b>${i.left===null?'-':Math.max(0,Math.floor(i.left))+' يوم'}</b></div></div>`+head('سجل النيتروجين','nit')+tbl('nit',[...S.nit].sort((a,b)=>b.date.localeCompare(a.date)))}
+const wkv=()=>head('العمال والإجازات','workers')+tbl('workers',S.workers);
+const invv=()=>head('الأصناف','inv')+'<div><input class="se" placeholder="بحث بالاسم أو الكود..." oninput="flt(this)">'+tbl('inv',S.inv)+'</div>'+head('سجل الصرف','issue')+tbl('issue',[...S.issue].sort((a,b)=>b.date.localeCompare(a.date)));
 
-  // If already logged in, go straight to the app
-  onAuthStateChanged(auth, (user) => {
-    if (user) window.location.href = './app.html';
-  });
+function repData(){
+ const yrs=[...new Set(S.batches.map(b=>+b.date.slice(0,4)))].sort(),rows=MN.map((m,i)=>{const mm=String(i+1).padStart(2,'0'),B=S.batches.filter(b=>b.date.startsWith(YR+'-'+mm));
+  return{m,per:S.st.map(s=>{const x=B.filter(b=>b.st==s.id);return[sum(x,'eggs'),sum(x,'chicks')]}),E:sum(B,'eggs'),C:sum(B,'chicks')}});
+ return{yrs,rows}}
+function rep(){
+ const{yrs,rows}=repData(),TE=sum(rows,'E'),TC=sum(rows,'C'),tp=S.st.map((s,i)=>[rows.reduce((a,r)=>a+r.per[i][0],0),rows.reduce((a,r)=>a+r.per[i][1],0)]);
+ const ys=[...new Set([...yrs,YR])].sort();
+ return`<div class="top"><h2>الجرد الشهري والسنوي</h2><div class="ac"><select onchange="YR=+this.value;go()" style="width:auto;margin:0">${ys.map(y=>`<option ${y==YR?'selected':''}>${y}</option>`).join('')}</select><button onclick="csv()">تصدير Excel</button><button onclick="print()">طباعة</button></div></div>
+ <div class="tw"><table><tr><th>الشهر${S.st.map(s=>`<th>${s.name}<br><small>بيض / كتاكيت</small>`).join('')}<th>إجمالي البيض<th>إجمالي الكتاكيت<th>نسبة الفقس</tr>
+ ${rows.map(r=>`<tr><td>${r.m}${r.per.map(p=>`<td>${p[0]?n(p[0])+' / '+n(p[1]):'-'}`).join('')}<td>${n(r.E)}<td>${n(r.C)}<td>${r.E?rate(r.C,r.E):'-'}</tr>`).join('')}
+ <tr class="tot"><td>إجمالي ${YR}${tp.map(p=>`<td>${n(p[0])} / ${n(p[1])}`).join('')}<td>${n(TE)}<td>${n(TC)}<td>${f1(pc(TC,TE))}</tr></table></div>`}
+function csv(){
+ const{rows}=repData(),h=['الشهر',...S.st.flatMap(s=>[s.name+' بيض',s.name+' كتاكيت']),'إجمالي البيض','إجمالي الكتاكيت','نسبة الفقس %'],L=[h,...rows.map(r=>[r.m,...r.per.flat(),r.E,r.C,r.E?pc(r.C,r.E).toFixed(1):0])];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='hatchery-'+YR+'.csv';a.click()}
 
-  const form = document.getElementById('loginForm');
-  const errorBox = document.getElementById('errorBox');
-  const loginBtn = document.getElementById('loginBtn');
-
-  const ERROR_MESSAGES = {
-    'auth/invalid-email': 'البريد الإلكتروني غير صحيح',
-    'auth/user-disabled': 'هذا الحساب معطّل',
-    'auth/user-not-found': 'لا يوجد حساب بهذا البريد',
-    'auth/wrong-password': 'كلمة المرور غير صحيحة',
-    'auth/invalid-credential': 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
-    'auth/too-many-requests': 'محاولات كثيرة، حاول لاحقاً',
-    'auth/network-request-failed': 'تحقق من اتصال الإنترنت',
-  };
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    errorBox.classList.remove('show');
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-
-    loginBtn.disabled = true;
-    loginBtn.innerHTML = '<span class="spinner"></span> جاري الدخول...';
-
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      window.location.href = './app.html';
-    } catch (err) {
-      const msg = ERROR_MESSAGES[err.code] || 'حدث خطأ، حاول مرة أخرى';
-      errorBox.textContent = msg;
-      errorBox.classList.add('show');
-      loginBtn.disabled = false;
-      loginBtn.textContent = 'دخول';
-    }
-  });
+const VW={dash,st:stv,med:medv,nit:nitv,wk:wkv,inv:invv,rep};
+function go(){
+ $('#nav').innerHTML=TABS.map(t=>`<button class="${V==t[0]?'on':''}" style="background:${t[2]}" onclick="V='${t[0]}';SEL=null;go()">${t[1]}</button>`).join('');
+ $('#app').innerHTML=VW[V]()+'<div class="lg">البيانات محفوظة حالياً في هذا المتصفح فقط. الربط بقاعدة بيانات مشتركة هو الخطوة التالية.</div>';
+ $('#dt').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
+go();
 </script>
 </body>
 </html>
