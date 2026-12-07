@@ -5,65 +5,238 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>إدارة الفقاسة | Hatchery Management</title>
 <style>
-:root{--bg:#0b1530;--c:#13224a;--c2:#1c3068;--t:#e8eeff;--m:#8fa3d6;--a:#38bdf8;--g:#34d399;--y:#fbbf24;--r:#f87171;--p:#a78bfa}
+:root{
+  --bg:#070e22;
+  --c:#101c3b;
+  --c2:#182954;
+  --c3:#22386e;
+  --t:#edf2ff;
+  --m:#94a8d8;
+  --a:#38bdf8;
+  --g:#34d399;
+  --y:#fbbf24;
+  --r:#f87171;
+  --p:#a78bfa;
+  --bdr:rgba(148,168,216,.16)
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--t);font-family:Tahoma,"Segoe UI",system-ui,sans-serif;font-size:15px}
-header{background:linear-gradient(90deg,#1d4ed8,#0ea5e9);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-header h1{margin:0;font-size:21px}
-.h-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-nav{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:5}
-nav button{border:0;border-radius:10px;padding:10px 16px;color:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;opacity:.55}
-nav button.on{opacity:1;outline:2px solid #fff3}
-main{padding:0 16px 40px;max-width:1200px;margin:auto}
+body{
+  margin:0;
+  background:radial-gradient(circle at 15% 0%,rgba(14,165,233,.12),transparent 42%),radial-gradient(circle at 85% 8%,rgba(124,58,237,.11),transparent 45%),var(--bg);
+  color:var(--t);
+  font-family:Tahoma,"Segoe UI",system-ui,sans-serif;
+  font-size:15px;
+  min-height:100vh
+}
+header{
+  background:linear-gradient(115deg,#0f296a 0%,#143c8c 55%,#0b5c8e 100%);
+  border-bottom:1px solid var(--bdr);
+  padding:14px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.28)
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-ic{
+  width:44px;height:44px;border-radius:13px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.22);
+  display:grid;place-items:center;
+  flex-shrink:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25)
+}
+header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.2px}
+.brand-sub{font-size:12px;color:rgba(237,242,255,.78);margin-top:2px}
+.h-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dt-pill{
+  font-size:12.5px;
+  color:#dce7ff;
+  background:rgba(7,14,34,.35);
+  border:1px solid rgba(255,255,255,.15);
+  padding:6px 11px;
+  border-radius:999px
+}
+nav{
+  display:flex;gap:8px;padding:10px 16px;overflow-x:auto;
+  position:sticky;top:0;
+  background:rgba(7,14,34,.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--bdr);
+  z-index:10
+}
+nav button{
+  border:1px solid var(--bdr);
+  border-radius:11px;
+  padding:9px 15px;
+  color:var(--m);
+  background:var(--c);
+  font:inherit;font-size:13.5px;font-weight:700;
+  cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:all .2s ease
+}
+nav button:hover{color:var(--t);background:var(--c2);transform:translateY(-1px)}
+nav button .dot{width:8px;height:8px;border-radius:50%;background:var(--tc,#38bdf8);opacity:.75}
+nav button.on{
+  color:#fff;
+  background:linear-gradient(135deg,var(--c2),var(--c3));
+  border-color:rgba(255,255,255,.32);
+  box-shadow:0 4px 14px rgba(0,0,0,.25),inset 0 -2px 0 var(--tc,#38bdf8)
+}
+nav button.on .dot{opacity:1;box-shadow:0 0 8px var(--tc,#38bdf8)}
+main{padding:6px 16px 44px;max-width:1240px;margin:auto}
 h2{margin:18px 0 10px;font-size:18px}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.k{border-radius:14px;padding:16px;color:#fff}
-.k b{display:block;font-size:26px;margin-top:4px}
-.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
-.cd{background:var(--c);border-radius:14px;padding:16px}
-.cd h3{margin:0 0 12px;font-size:15px;color:var(--m)}
-.tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;background:var(--c);border-radius:12px;overflow:hidden}
-th{background:var(--c2);color:var(--m);font-weight:700;text-align:start;padding:10px;white-space:nowrap}
-td{padding:9px 10px;border-top:1px solid #ffffff14;white-space:nowrap;text-align:start}
+
+/* KPI Cards */
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px}
+.k{
+  position:relative;
+  border-radius:16px;
+  padding:16px 18px;
+  color:#fff;
+  background:linear-gradient(145deg,var(--kc1,#1d4ed8),var(--kc2,#0f296a));
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 10px 22px rgba(0,0,0,.22);
+  overflow:hidden;
+  transition:transform .2s ease,box-shadow .2s ease
+}
+.k:hover{transform:translateY(-2px);box-shadow:0 14px 26px rgba(0,0,0,.3)}
+.k::after{
+  content:"";position:absolute;inset-inline-end:-22px;top:-22px;
+  width:84px;height:84px;border-radius:50%;
+  background:rgba(255,255,255,.08);pointer-events:none
+}
+.k-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.88);font-weight:700}
+.k-ic{
+  width:32px;height:32px;border-radius:10px;
+  background:rgba(255,255,255,.16);
+  display:grid;place-items:center;flex-shrink:0
+}
+.k b{display:block;font-size:26px;margin-top:8px;letter-spacing:.3px}
+.k small{display:block;margin-top:4px;font-size:11.5px;color:rgba(255,255,255,.76)}
+
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px}
+.cd{
+  background:linear-gradient(180deg,rgba(19,34,74,.92),rgba(13,24,54,.95));
+  border:1px solid var(--bdr);
+  border-radius:16px;
+  padding:18px;
+  box-shadow:0 8px 20px rgba(0,0,0,.18)
+}
+.cd-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.cd h3{margin:0;font-size:15px;color:var(--t);font-weight:700}
+.cd-tag{font-size:11px;color:var(--m);background:rgba(255,255,255,.05);border:1px solid var(--bdr);padding:3px 9px;border-radius:999px}
+
+.tw{overflow-x:auto;border:1px solid var(--bdr);border-radius:14px;background:var(--c)}
+table{width:100%;border-collapse:collapse;background:var(--c)}
+th{background:var(--c2);color:var(--m);font-weight:700;text-align:start;padding:11px 12px;white-space:nowrap;font-size:13px}
+td{padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);white-space:nowrap;text-align:start;font-size:14px}
+tbody tr:hover{background:rgba(56,189,248,.05)}
 tr.tot td{background:var(--c2);font-weight:700}
-button{font:inherit;background:var(--c2);color:var(--t);border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
-button.p{background:var(--a);color:#03233a;font-weight:700}
-button.d{background:#7f1d1d}
+
+button{
+  font:inherit;background:var(--c2);color:var(--t);
+  border:1px solid var(--bdr);border-radius:9px;
+  padding:8px 13px;cursor:pointer;font-size:13.5px;
+  transition:all .18s ease
+}
+button:hover{background:var(--c3);border-color:rgba(255,255,255,.26)}
+button.p{background:linear-gradient(135deg,#38bdf8,#0284c7);color:#041829;font-weight:700;border-color:transparent}
+button.p:hover{filter:brightness(1.07)}
+button.d{background:rgba(153,27,27,.45);border-color:rgba(248,113,113,.35);color:#fecaca}
+button.d:hover{background:rgba(185,28,28,.7)}
 .ac{display:flex;gap:6px}
-.bar{display:flex;align-items:center;gap:8px;margin:8px 0}
-.bar span{width:70px;color:var(--m);white-space:nowrap}
-.bar i{display:block;height:14px;border-radius:7px;background:var(--a);min-width:2px}
-.bar u{text-decoration:none;font-size:13px}
-.al{padding:9px 12px;border-radius:10px;margin-bottom:8px;background:#ffffff0d;border-inline-start:4px solid var(--y)}
-.al.r{border-color:var(--r)}.al.ok{border-color:var(--g)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+
+/* Progress bars */
+.bar{display:flex;align-items:center;gap:10px;margin:10px 0}
+.bar span{width:76px;color:var(--m);font-size:13px;font-weight:700;white-space:nowrap}
+.bar-track{flex:1;height:12px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.bar-fill{display:block;height:100%;border-radius:999px;min-width:3px;transition:width .45s ease}
+.bar u{text-decoration:none;font-size:12.5px;font-weight:700;min-width:56px;text-align:end}
+
+/* Grouped bar chart for stations */
+.st-chart-row{margin-bottom:13px}
+.st-chart-meta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;gap:8px;flex-wrap:wrap}
+.st-chart-meta b{color:var(--t)}
+.st-chart-meta span{color:var(--m);font-size:12px}
+.st-bars{display:flex;flex-direction:column;gap:5px}
+.mini-bar{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--m)}
+.mini-bar em{font-style:normal;width:54px;flex-shrink:0}
+.mini-track{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.mini-track i{display:block;height:100%;border-radius:999px}
+.mini-bar strong{color:var(--t);min-width:66px;text-align:end;font-weight:600}
+
+.al{padding:10px 13px;border-radius:11px;margin-bottom:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-inline-start:4px solid var(--y);font-size:13.5px}
+.al.r{border-inline-start-color:var(--r);background:rgba(248,113,113,.08)}
+.al.ok{border-inline-start-color:var(--g);background:rgba(52,211,153,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 12px}
 .top h2{margin:0}
-.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.pill{padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700}
-.good{background:#064e3b;color:#6ee7b7}.warn{background:#78350f;color:#fcd34d}.bad{background:#7f1d1d;color:#fca5a5}
-#m{display:none;position:fixed;inset:0;background:#000a;z-index:20;align-items:center;justify-content:center;padding:14px}
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.st-stat{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:13.5px}
+.st-stat:last-of-type{border-bottom:0}
+.st-stat span{color:var(--m)}
+.pill{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;display:inline-block}
+.good{background:rgba(6,78,59,.75);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}
+.warn{background:rgba(120,53,15,.75);color:#fcd34d;border:1px solid rgba(251,191,36,.3)}
+.bad{background:rgba(127,29,29,.75);color:#fca5a5;border:1px solid rgba(248,113,113,.3)}
+
+#m{display:none;position:fixed;inset:0;background:rgba(2,6,18,.78);backdrop-filter:blur(4px);z-index:30;align-items:center;justify-content:center;padding:14px}
 #m.on{display:flex}
-.box{background:var(--c);border-radius:16px;padding:20px;width:100%;max-width:420px;max-height:92vh;overflow:auto}
-.box h3{margin:0 0 12px}
-label{display:block;margin-bottom:10px;color:var(--m);font-size:13px}
-input,select{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #ffffff25;background:var(--bg);color:var(--t);font:inherit}
-.se{max-width:300px;margin-bottom:10px}
-.lg{font-size:12px;color:var(--m);margin-top:30px;text-align:center}
-#lock-screen{min-height:calc(100vh - 76px);display:flex;align-items:center;justify-content:center;padding:20px}
-.lock-card{background:var(--c);border-radius:16px;padding:26px 22px;width:100%;max-width:380px;border:1px solid #ffffff1c;box-shadow:0 12px 30px #0006}
+.box{background:var(--c);border:1px solid var(--bdr);border-radius:18px;padding:22px;width:100%;max-width:430px;max-height:92vh;overflow:auto;box-shadow:0 20px 45px rgba(0,0,0,.45)}
+.box h3{margin:0 0 14px;font-size:17px}
+label{display:block;margin-bottom:11px;color:var(--m);font-size:13px}
+input,select{
+  width:100%;margin-top:5px;padding:10px 12px;border-radius:10px;
+  border:1px solid var(--bdr);background:var(--bg);color:var(--t);font:inherit
+}
+input:focus,select:focus{outline:none;border-color:var(--a)}
+.se{max-width:320px;margin-bottom:12px}
+.lg{font-size:12px;color:var(--m);margin-top:32px;text-align:center;opacity:.85}
+
+#lock-screen{min-height:calc(100vh - 86px);display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-card{
+  background:var(--c);border-radius:18px;padding:28px 24px;
+  width:100%;max-width:390px;border:1px solid var(--bdr);
+  box-shadow:0 18px 40px rgba(0,0,0,.38)
+}
 .lock-card h2{margin:0 0 8px;font-size:20px}
-.lock-card p{margin:0 0 16px;color:var(--m);font-size:13px;line-height:1.6}
+.lock-card p{margin:0 0 18px;color:var(--m);font-size:13.5px;line-height:1.6}
 .lock-err{color:var(--r);font-size:13px;margin-bottom:10px;min-height:18px}
-@media print{nav,button,header .no,.top button{display:none!important}body{background:#fff;color:#000}table,td,th{color:#000;background:#fff}}
-@media(prefers-reduced-motion:no-preference){.k{animation:up .5s both}@keyframes up{from{opacity:0;transform:translateY(10px)}}}
+
+@media print{
+  nav,button,header .no,.top button,.lg{display:none!important}
+  body{background:#fff;color:#000}
+  .cd,.k,.tw,table{background:#fff;color:#000;border-color:#ccc;box-shadow:none}
+  th,td,tr.tot td{color:#000;background:#fff}
+}
+@media(prefers-reduced-motion:no-preference){
+  .k,.cd{animation:up .4s both}
+  @keyframes up{from{opacity:0;transform:translateY(8px)}}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1 id="app-title">🐣 لوحة إدارة الفقاسة</h1>
+  <div class="brand">
+    <div class="brand-ic" aria-hidden="true">
+      <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+        <path d="M18 5.5c-5.8 0-10 5.4-10 11.4 0 3.7 1.7 6.7 4 8.3l2-2.2 2 2 2-2 2 2 2-2 2.1 2c2.2-1.7 3.9-4.6 3.9-8.1C28 10.9 23.8 5.5 18 5.5Z" fill="#e0f2fe" stroke="#ffffff" stroke-width="1.6"/>
+        <path d="M11 21.5l3-2.5 2.5 2.3 2.5-2.3 2.5 2.3 2.5-2.3 2.5 2.3" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="15.5" cy="11.5" r="1.2" fill="#0f172a"/>
+        <path d="M17.5 12.6l2.4 1-2.4 1.1v-2.1Z" fill="#f59e0b"/>
+        <path d="M13 30.5h10" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1 id="app-title">لوحة إدارة الفقاسة</h1>
+      <div class="brand-sub" id="app-sub">نظام متابعة التفريخ والأدوية والنيتروجين والمخزون</div>
+    </div>
+  </div>
   <div class="h-right">
-    <div class="no" id="dt"></div>
+    <div class="no dt-pill" id="dt"></div>
     <button class="no" id="lang-btn" onclick="toggleLang()">English</button>
     <button class="no" id="logout-btn" style="display:none" onclick="logout()">خروج</button>
   </div>
@@ -87,14 +260,15 @@ try{const savedL = localStorage.getItem(LANG_KEY); if(savedL === 'en' || savedL 
 
 const I18N = {
   ar: {
-    appTitle: '🐣 لوحة إدارة الفقاسة',
+    appTitle: 'لوحة إدارة الفقاسة',
+    appSub: 'نظام متابعة التفريخ والأدوية والنيتروجين والمخزون',
     pageTitle: 'إدارة الفقاسة | Hatchery Management',
     langBtn: 'English',
     logout: 'خروج',
     locale: 'ar-EG',
     months: ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
     tabs: {dash:'الداشبورد',st:'المحطات',med:'الأدوية',nit:'النيتروجين',wk:'العمال',inv:'المخزن',rep:'التقارير'},
-    lockTitle: '🔒 تسجيل الدخول للوحة',
+    lockTitle: 'تسجيل الدخول للوحة',
     lockDesc: 'أدخل كلمة المرور للوصول إلى بيانات وإدارة الفقاسة.',
     passLabel: 'كلمة المرور',
     loginBtn: 'دخول',
@@ -147,8 +321,14 @@ const I18N = {
     kpiHatch: 'نسبة الفقس الكلية',
     kpiActiveSt: 'محطات تعمل',
     kpiAlerts: 'التنبيهات',
+    kpiEggsSub: 'المحطات النشطة',
+    kpiChicksSub: 'إنتاج الكتاكيت الكلي',
+    kpiHatchSub: 'متوسط الفقس العام',
+    kpiActiveSub: 'قيد التشغيل حالياً',
+    kpiAlertsSub: 'ملاحظات المتابعة',
     chartOverall: 'نسبة الفقس الكلية',
     chartBySt: 'نسبة الفقس لكل محطة',
+    chartCompareSt: 'مقارنة البيض والكتاكيت بالمحطات',
     chartMonthly: 'الكتاكيت شهرياً',
     alertsTitle: 'التنبيهات',
     allGood: 'كل شيء تمام، لا توجد تنبيهات.',
@@ -206,14 +386,15 @@ const I18N = {
     alertInv: (name, b) => `الصنف ${name} رصيده ${b}`
   },
   en: {
-    appTitle: '🐣 Hatchery Management',
+    appTitle: 'Hatchery Management',
+    appSub: 'Incubation, Medications, Nitrogen & Inventory System',
     pageTitle: 'Hatchery Management | إدارة الفقاسة',
     langBtn: 'عربي',
     logout: 'Logout',
     locale: 'en-US',
     months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
     tabs: {dash:'Dashboard',st:'Stations',med:'Medications',nit:'Nitrogen',wk:'Workers',inv:'Inventory',rep:'Reports'},
-    lockTitle: '🔒 Dashboard Login',
+    lockTitle: 'Dashboard Login',
     lockDesc: 'Enter the password to access hatchery data and management.',
     passLabel: 'Password',
     loginBtn: 'Sign In',
@@ -266,8 +447,14 @@ const I18N = {
     kpiHatch: 'Overall Hatch Rate',
     kpiActiveSt: 'Active Stations',
     kpiAlerts: 'Alerts',
+    kpiEggsSub: 'Active stations',
+    kpiChicksSub: 'Total hatched output',
+    kpiHatchSub: 'Overall hatch efficiency',
+    kpiActiveSub: 'Currently running',
+    kpiAlertsSub: 'Actionable notices',
     chartOverall: 'Overall Hatch Rate',
     chartBySt: 'Hatch Rate by Station',
+    chartCompareSt: 'Eggs vs. Chicks by Station',
     chartMonthly: 'Monthly Chicks',
     alertsTitle: 'Alerts',
     allGood: 'Everything looks good, no alerts.',
@@ -333,6 +520,7 @@ function applyLangDirection(){
   document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   document.title = T().pageTitle;
   $('#app-title').textContent = T().appTitle;
+  $('#app-sub').textContent = T().appSub;
   $('#lang-btn').textContent = T().langBtn;
   $('#logout-btn').textContent = T().logout;
 }
@@ -538,11 +726,12 @@ function sv(k,rid){
 function del(k,rid){if(confirm(T().confirmDel)){S[k]=S[k].filter(x=>x.id!=rid);if(k=='st')S.batches=S.batches.filter(b=>b.st!=rid);save();go()}}
 const flt=e=>{const q=e.value.toLowerCase();e.parentNode.querySelectorAll('tr').forEach((r,i)=>{if(i)r.style.display=r.textContent.toLowerCase().includes(q)?'':'none'})};
 
-/* ---------- views ---------- */
+/* ---------- views & charts ---------- */
 let V='dash',SEL=null,YR=new Date().getFullYear();
-const TAB_META=[['dash','#2563eb'],['st','#0891b2'],['med','#7c3aed'],['nit','#0d9488'],['wk','#d97706'],['inv','#db2777'],['rep','#16a34a']];
+const TAB_META=[['dash','#38bdf8'],['st','#22d3ee'],['med','#a78bfa'],['nit','#2dd4bf'],['wk','#fbbf24'],['inv','#f472b6'],['rep','#4ade80']];
 const act=()=>S.st.filter(s=>!s.out);
 const sb=sid=>S.batches.filter(b=>b.st==sid).sort((a,b)=>b.date.localeCompare(a.date));
+
 function alerts(){
  const A=[];
  act().forEach(s=>{const l=sb(s.id)[0];if(l&&pc(l.chicks,l.eggs)<70)A.push(['r',T().alertBatch(s.name,f1(pc(l.chicks,l.eggs)),l.age)])});
@@ -551,36 +740,98 @@ function alerts(){
  S.workers.forEach(w=>{if(!w.back&&addD(w.start,w.days)<today)A.push(['',T().alertWk(w.name,addD(w.start,w.days))])});
  S.inv.forEach(i=>{if(bal(i)<=2)A.push(['',T().alertInv(i.name,bal(i))])});
  return A}
-function donut(p,c){const L=2*Math.PI*40;return`<svg viewBox="0 0 100 100" width="140"><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff1a" stroke-width="14"/><circle cx="50" cy="50" r="40" fill="none" stroke="${c}" stroke-width="14" stroke-dasharray="${p/100*L} ${L}" transform="rotate(-90 50 50)" stroke-linecap="round"/><text x="50" y="56" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">${Math.round(p)}%</text></svg>`}
-function bars(items,col){const mx=Math.max(1,...items.map(i=>i[1]));return items.map(i=>`<div class="bar"><span>${i[0]}</span><i style="width:${i[1]/mx*68}%;background:${col}"></i><u>${i[2]}</u></div>`).join('')}
+
+function kpiCard(c1,c2,title,val,sub,svg){
+  return `<div class="k" style="--kc1:${c1};--kc2:${c2}">
+    <div class="k-top"><span>${title}</span><span class="k-ic">${svg}</span></div>
+    <b>${val}</b>
+    <small>${sub}</small>
+  </div>`;
+}
+
+function donut(p,c){
+  const safe=Math.max(0,Math.min(100,+p||0));
+  const L=2*Math.PI*40;
+  return`<svg viewBox="0 0 100 100" width="154" style="max-width:100%">
+    <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="12"/>
+    <circle cx="50" cy="50" r="40" fill="none" stroke="${c}" stroke-width="12" stroke-dasharray="${safe/100*L} ${L}" transform="rotate(-90 50 50)" stroke-linecap="round"/>
+    <text x="50" y="48" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">${safe.toFixed(1)}%</text>
+    <text x="50" y="62" text-anchor="middle" fill="#94a8d8" font-size="8.5">${T().hatchRate}</text>
+  </svg>`;
+}
+
+function bars(items,col){
+  const mx=Math.max(1,...items.map(i=>+i[1]||0));
+  return items.map(i=>{
+    const w=Math.min(100,Math.max(0,(+i[1]||0)/mx*100));
+    return`<div class="bar"><span>${i[0]}</span><div class="bar-track"><i class="bar-fill" style="width:${w}%;background:${col}"></i></div><u>${i[2]}</u></div>`;
+  }).join('');
+}
+
+function stationCompareBars(stations){
+  const rows=stations.map(s=>{const b=sb(s.id);return{name:s.name,eggs:sum(b,'eggs'),chicks:sum(b,'chicks'),pct:pc(sum(b,'chicks'),sum(b,'eggs'))}});
+  const maxEggs=Math.max(1,...rows.map(r=>r.eggs));
+  return rows.map(r=>`
+    <div class="st-chart-row">
+      <div class="st-chart-meta"><b>${r.name}</b><span>${T().hatchRate}: <b>${f1(r.pct)}</b></span></div>
+      <div class="st-bars">
+        <div class="mini-bar"><em>${T().eggs}</em><div class="mini-track"><i style="width:${r.eggs/maxEggs*100}%;background:#38bdf8"></i></div><strong>${n(r.eggs)}</strong></div>
+        <div class="mini-bar"><em>${T().chicks}</em><div class="mini-track"><i style="width:${r.chicks/maxEggs*100}%;background:#34d399"></i></div><strong>${n(r.chicks)}</strong></div>
+      </div>
+    </div>`).join('');
+}
+
+const IC_EGG='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-4.5 0-8 5.2-8 10.5a8 8 0 0 0 16 0C20 8.2 16.5 3 12 3Z"/></svg>';
+const IC_CHICK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M10 15c1.2 1 2.8 1 4 0"/></svg>';
+const IC_PCT='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>';
+const IC_ST='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>';
+const IC_AL='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18.5A2 2 0 0 0 3.5 21.5h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>';
 
 function dash(){
- const ids=act().map(s=>s.id),B=S.batches.filter(b=>ids.includes(b.st)),E=sum(B,'eggs'),C=sum(B,'chicks'),A=alerts(),mn=T().months;
- const yb=S.batches.filter(b=>b.date.startsWith(YR)),ms=mn.map((m,i)=>[m.slice(0,3),sum(yb.filter(b=>+b.date.slice(5,7)==i+1),'chicks'),n(sum(yb.filter(b=>+b.date.slice(5,7)==i+1),'chicks'))]);
- return`<div class="kp" style="margin-top:6px">
- <div class="k" style="background:#2563eb">${T().kpiEggs}<b>${n(E)}</b></div>
- <div class="k" style="background:#0d9488">${T().kpiChicks}<b>${n(C)}</b></div>
- <div class="k" style="background:#7c3aed">${T().kpiHatch}<b>${f1(pc(C,E))}</b></div>
- <div class="k" style="background:#d97706">${T().kpiActiveSt}<b>${ids.length}</b></div>
- <div class="k" style="background:${A.length?'#dc2626':'#16a34a'}">${T().kpiAlerts}<b>${A.length}</b></div></div>
+ const activeStations=act(),ids=activeStations.map(s=>s.id),B=S.batches.filter(b=>ids.includes(b.st)),E=sum(B,'eggs'),C=sum(B,'chicks'),A=alerts(),mn=T().months;
+ const yb=S.batches.filter(b=>b.date.startsWith(YR));
+ const ms=mn.map((m,i)=>{const v=sum(yb.filter(b=>+b.date.slice(5,7)==i+1),'chicks');return[m.slice(0,3),v,n(v)];});
+ return`<div class="kp" style="margin-top:8px">
+ ${kpiCard('#2563eb','#1e3a8a',T().kpiEggs,n(E),T().kpiEggsSub,IC_EGG)}
+ ${kpiCard('#0d9488','#115e59',T().kpiChicks,n(C),T().kpiChicksSub,IC_CHICK)}
+ ${kpiCard('#7c3aed','#4c1d95',T().kpiHatch,f1(pc(C,E)),T().kpiHatchSub,IC_PCT)}
+ ${kpiCard('#d97706','#92400e',T().kpiActiveSt,ids.length,T().kpiActiveSub,IC_ST)}
+ ${kpiCard(A.length?'#dc2626':'#16a34a',A.length?'#7f1d1d':'#14532d',T().kpiAlerts,A.length,T().kpiAlertsSub,IC_AL)}
+ </div>
  <div class="g2">
- <div class="cd"><h3>${T().chartOverall}</h3><div style="text-align:center">${donut(pc(C,E),'var(--g)')}</div></div>
- <div class="cd"><h3>${T().chartBySt}</h3>${bars(act().map(s=>{const b=sb(s.id);return[s.name,pc(sum(b,'chicks'),sum(b,'eggs')),f1(pc(sum(b,'chicks'),sum(b,'eggs')))]}),'var(--a)')}</div>
- <div class="cd"><h3>${T().chartMonthly} ${YR}</h3>${bars(ms,'var(--p)')}</div>
- <div class="cd"><h3>${T().alertsTitle}</h3>${A.length?A.map(a=>`<div class="al ${a[0]}">${a[1]}</div>`).join(''):`<div class="al ok">${T().allGood}</div>`}</div></div>`}
+ <div class="cd"><div class="cd-head"><h3>${T().chartOverall}</h3><span class="cd-tag">${n(C)} / ${n(E)}</span></div><div style="text-align:center">${donut(pc(C,E),'var(--g)')}</div></div>
+ <div class="cd"><div class="cd-head"><h3>${T().chartBySt}</h3><span class="cd-tag">${activeStations.length} ${T().kpiActiveSt}</span></div>${bars(activeStations.map(s=>{const b=sb(s.id);const p=pc(sum(b,'chicks'),sum(b,'eggs'));return[s.name,p,f1(p)]}),'var(--a)')}</div>
+ <div class="cd"><div class="cd-head"><h3>${T().chartCompareSt}</h3><span class="cd-tag">${T().eggsChicksSub}</span></div>${stationCompareBars(activeStations)}</div>
+ <div class="cd"><div class="cd-head"><h3>${T().chartMonthly} ${YR}</h3><span class="cd-tag">${YR}</span></div>${bars(ms,'var(--p)')}</div>
+ </div>
+ <div class="cd" style="margin-top:16px"><div class="cd-head"><h3>${T().alertsTitle}</h3><span class="cd-tag">${A.length}</span></div>${A.length?A.map(a=>`<div class="al ${a[0]}">${a[1]}</div>`).join(''):`<div class="al ok">${T().allGood}</div>`}</div>`}
 
 function stv(){
  if(SEL){const s=S.st.find(x=>x.id==SEL),b=sb(SEL),E=sum(b,'eggs'),C=sum(b,'chicks');
   return`<div class="top"><h2>${T().stationPrefix} ${s.name}</h2><button onclick="SEL=null;go()">${T().back}</button></div>
-  <div class="kp"><div class="k" style="background:#2563eb">${T().eggs}<b>${n(E)}</b></div><div class="k" style="background:#0d9488">${T().chicks}<b>${n(C)}</b></div><div class="k" style="background:#7c3aed">${T().hatchRate}<b>${f1(pc(C,E))}</b></div></div>
+  <div class="kp">
+    ${kpiCard('#2563eb','#1e3a8a',T().eggs,n(E),'',IC_EGG)}
+    ${kpiCard('#0d9488','#115e59',T().chicks,n(C),'',IC_CHICK)}
+    ${kpiCard('#7c3aed','#4c1d95',T().hatchRate,f1(pc(C,E)),'',IC_PCT)}
+  </div>
   ${head(T().batchesTitle,'batches',SEL)}${tbl('batches',b)}`}
  return head(T().stationsTitle,'st')+'<div class="sc">'+S.st.map(s=>{const b=sb(s.id),E=sum(b,'eggs'),C=sum(b,'chicks');
-  return`<div class="cd" style="${s.out?'opacity:.55':''}"><h3 style="font-size:18px;color:var(--t)">${s.name} ${s.out?`<span class="pill bad">${T().outBadge}</span>`:''}</h3><div>${T().eggs}: ${n(E)}</div><div>${T().chicks}: ${n(C)}</div><div style="margin:6px 0">${T().hatchRate}: ${rate(C,E)}</div><div>${b.length} ${T().batchCountSuffix}</div>
-  <div class="ac" style="margin-top:10px;flex-wrap:wrap"><button class="p" onclick="SEL='${s.id}';go()">${T().open}</button><button onclick="out('${s.id}')">${s.out?T().run:T().stop}</button><button onclick="frm('st','${s.id}')">✎</button><button class="d" onclick="del('st','${s.id}')">🗑</button></div></div>`}).join('')+'</div>'}
+  return`<div class="cd" style="${s.out?'opacity:.62':''}">
+    <div class="cd-head"><h3 style="font-size:18px">${s.name}</h3>${s.out?`<span class="pill bad">${T().outBadge}</span>`:`<span class="pill good">${T().run}</span>`}</div>
+    <div class="st-stat"><span>${T().eggs}</span><b>${n(E)}</b></div>
+    <div class="st-stat"><span>${T().chicks}</span><b>${n(C)}</b></div>
+    <div class="st-stat"><span>${T().hatchRate}</span>${rate(C,E)}</div>
+    <div class="st-stat"><span>${T().batchesTitle}</span><b>${b.length} ${T().batchCountSuffix}</b></div>
+    <div class="ac" style="margin-top:12px;flex-wrap:wrap"><button class="p" onclick="SEL='${s.id}';go()">${T().open}</button><button onclick="out('${s.id}')">${s.out?T().run:T().stop}</button><button onclick="frm('st','${s.id}')">✎</button><button class="d" onclick="del('st','${s.id}')">🗑</button></div>
+  </div>`}).join('')+'</div>'}
 const out=i=>{const s=S.st.find(x=>x.id==i);s.out=!s.out;save();go()};
 
 const medv=()=>head(T().medsTitle,'meds')+tbl('meds',S.meds)+head(T().medLogTitle,'medLog')+tbl('medLog',[...S.medLog].sort((a,b)=>b.date.localeCompare(a.date)))+head(T().supplyTitle,'supply')+tbl('supply',[...S.supply].sort((a,b)=>b.date.localeCompare(a.date)));
-function nitv(){const i=nitInfo();return`<div class="kp" style="margin-top:6px"><div class="k" style="background:#0d9488">${T().nitRem}<b>${i.rem.toFixed(1)}</b></div><div class="k" style="background:#2563eb">${T().nitAvg}<b>${i.avg.toFixed(2)}</b></div><div class="k" style="background:${i.left!==null&&i.left<=7?'#dc2626':'#16a34a'}">${T().nitLeft}<b>${i.left===null?'-':Math.max(0,Math.floor(i.left))+' '+T().daysUnit}</b></div></div>`+head(T().nitLogTitle,'nit')+tbl('nit',[...S.nit].sort((a,b)=>b.date.localeCompare(a.date)))}
+function nitv(){const i=nitInfo();return`<div class="kp" style="margin-top:8px">
+  ${kpiCard('#0d9488','#115e59',T().nitRem,i.rem.toFixed(1),'',IC_ST)}
+  ${kpiCard('#2563eb','#1e3a8a',T().nitAvg,i.avg.toFixed(2),'',IC_PCT)}
+  ${kpiCard(i.left!==null&&i.left<=7?'#dc2626':'#16a34a',i.left!==null&&i.left<=7?'#7f1d1d':'#14532d',T().nitLeft,i.left===null?'-':Math.max(0,Math.floor(i.left))+' '+T().daysUnit,'',IC_AL)}
+  </div>`+head(T().nitLogTitle,'nit')+tbl('nit',[...S.nit].sort((a,b)=>b.date.localeCompare(a.date)))}
 const wkv=()=>head(T().workersTitle,'workers')+tbl('workers',S.workers);
 const invv=()=>head(T().invTitle,'inv')+`<div><input class="se" placeholder="${T().searchPh}" oninput="flt(this)">`+tbl('inv',S.inv)+'</div>'+head(T().issueTitle,'issue')+tbl('issue',[...S.issue].sort((a,b)=>b.date.localeCompare(a.date)));
 
@@ -611,7 +862,7 @@ function go(){
  if(!unlocked){renderLock();return;}
  $('#nav').style.display='';
  $('#logout-btn').style.display='';
- $('#nav').innerHTML=TAB_META.map(([k,col])=>`<button class="${V==k?'on':''}" style="background:${col}" onclick="V='${k}';SEL=null;go()">${T().tabs[k]}</button>`).join('');
+ $('#nav').innerHTML=TAB_META.map(([k,col])=>`<button class="${V==k?'on':''}" style="--tc:${col}" onclick="V='${k}';SEL=null;go()"><span class="dot"></span>${T().tabs[k]}</button>`).join('');
  $('#app').innerHTML=VW[V]()+`<div class="lg" id="sync-st">${getSyncText()}</div>`;
 }
 go();
