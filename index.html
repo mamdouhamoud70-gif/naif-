@@ -193,6 +193,14 @@ input,select{
   border:1px solid var(--bdr);background:var(--bg);color:var(--t);font:inherit
 }
 input:focus,select:focus{outline:none;border-color:var(--a)}
+.auto-box{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 13px;border-radius:11px;margin-bottom:12px;
+  background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.24);
+  font-size:13.5px
+}
+.auto-box span{color:var(--m);font-weight:700}
+.auto-box b{color:var(--g);font-size:16px}
 .se{max-width:320px;margin-bottom:12px}
 .lg{font-size:12px;color:var(--m);margin-top:32px;text-align:center;opacity:.85}
 
@@ -293,6 +301,7 @@ const I18N = {
     eggs: 'بيض',
     chicks: 'كتاكيت',
     hatchRate: 'نسبة الفقس',
+    autoHatchLabel: 'نسبة الفقس (تلقائي)',
     batchCountSuffix: 'دفعة',
     open: 'فتح',
     run: 'تشغيل',
@@ -419,6 +428,7 @@ const I18N = {
     eggs: 'Eggs',
     chicks: 'Chicks',
     hatchRate: 'Hatch Rate',
+    autoHatchLabel: 'Hatch Rate (Auto)',
     batchCountSuffix: 'batches',
     open: 'Open',
     run: 'Activate',
@@ -615,7 +625,7 @@ let S;
 try{S=normalizeState(JSON.parse(localStorage.getItem('hm')))}catch(e){}
 function seed(){
  const st=['P1','P3','P4','P5'].map(x=>({id:id(),name:x})),P={};st.forEach(s=>P[s.name]=s.id);
- const b=(s,date,age,eggs,chicks,fert)=>({id:id(),st:P[s],date,age,eggs,chicks,fert});
+ const b=(s,date,age,eggs,chicks,fert)=>({id:id(),st:P[s],date,age,eggs,chicks,fert,hatchPct:+pc(chicks,eggs).toFixed(1)});
  const m=[{id:id(),name:'MA5 CLONE30',dpb:2500,alert:50000},{id:id(),name:'IZOVAC CLONE',dpb:2500,alert:50000}];
  return{st,batches:[b('P1','2026-07-19',30,35400,20720,67.6),b('P1','2026-08-04',35,95448,78540,87.4),b('P1','2026-08-20',38,60336,53410,92),b('P1','2026-09-03',40,61230,50680,89),
  b('P3','2026-01-22',36,92952,80430,90.2),b('P3','2026-04-14',50,55224,35560,69.7),b('P3','2026-07-07',61,30090,9520,37.2),
@@ -709,6 +719,15 @@ function tbl(k,rows){
  return h+'</table></div>'}
 const head=(t,k,pre)=>`<div class="top"><h2>${t}</h2><button class="p" onclick="frm('${k}',null,${pre?`{st:'${pre}'}`:'{}'})">${T().addBtn}</button></div>`;
 let PRE={};
+
+function updateAutoHatchPreview(){
+  const previewEl = $('#auto-hatch-val');
+  if(!previewEl) return;
+  const eggs = +($('#m [name="eggs"]')?.value || 0);
+  const chicks = +($('#m [name="chicks"]')?.value || 0);
+  previewEl.textContent = f1(pc(chicks, eggs));
+}
+
 function frm(k,rid,pre){
  PRE=pre||{};const r=rid?S[k].find(x=>x.id==rid):{};
  const h=getFields()[k].map(f=>{const t=f[2],v=r[f[0]]??'';let i;
@@ -716,11 +735,23 @@ function frm(k,rid,pre){
   else if(t=='sel:nitType'){const cur=normNitType(v);i=`<select name="${f[0]}"><option value="تعبئة" ${cur=='تعبئة'?'selected':''}>${T().fill}</option><option value="استهلاك" ${cur=='استهلاك'?'selected':''}>${T().consume}</option></select>`;}
   else i=`<input name="${f[0]}" type="${t}" value="${v}" step="any">`;
   return `<label>${f[1]}${i}</label>`}).join('');
- $('#m').innerHTML=`<div class="box"><h3>${rid?T().edit:T().add}</h3>${h}<div class="ac"><button class="p" onclick="sv('${k}','${rid||''}')">${T().save}</button><button onclick="cm()">${T().cancel}</button></div></div>`;
- $('#m').className='on'}
+ const extraAuto = k === 'batches'
+  ? `<div class="auto-box"><span>${T().autoHatchLabel}</span><b id="auto-hatch-val">${f1(pc(r.chicks||0,r.eggs||0))}</b></div>`
+  : '';
+ $('#m').innerHTML=`<div class="box"><h3>${rid?T().edit:T().add}</h3>${h}${extraAuto}<div class="ac"><button class="p" onclick="sv('${k}','${rid||''}')">${T().save}</button><button onclick="cm()">${T().cancel}</button></div></div>`;
+ $('#m').className='on';
+ if(k === 'batches'){
+   $('#m [name="eggs"]')?.addEventListener('input', updateAutoHatchPreview);
+   $('#m [name="chicks"]')?.addEventListener('input', updateAutoHatchPreview);
+   updateAutoHatchPreview();
+ }
+}
 const cm=()=>$('#m').className='';
 function sv(k,rid){
  const o={};getFields()[k].forEach(f=>{const e=$('#m [name='+f[0]+']');o[f[0]]=f[2]=='number'&&e.value!==''?+e.value:e.value});
+ if(k === 'batches'){
+   o.hatchPct = +pc(o.chicks, o.eggs).toFixed(1);
+ }
  if(rid)Object.assign(S[k].find(x=>x.id==rid),o);else S[k].push({id:id(),...o,...PRE});
  save();cm();go()}
 function del(k,rid){if(confirm(T().confirmDel)){S[k]=S[k].filter(x=>x.id!=rid);if(k=='st')S.batches=S.batches.filter(b=>b.st!=rid);save();go()}}
