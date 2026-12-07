@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>إدارة الفقاسة</title>
+<title>إدارة الفقاسة | Hatchery Management</title>
 <style>
 :root{--bg:#0b1530;--c:#13224a;--c2:#1c3068;--t:#e8eeff;--m:#8fa3d6;--a:#38bdf8;--g:#34d399;--y:#fbbf24;--r:#f87171;--p:#a78bfa}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--t);font-family:Tahoma,"Segoe UI",system-ui,sans-serif;font-size:15px}
-header{background:linear-gradient(90deg,#1d4ed8,#0ea5e9);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
-header h1{margin:0;font-size:22px}
+header{background:linear-gradient(90deg,#1d4ed8,#0ea5e9);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{margin:0;font-size:21px}
+.h-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 nav{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:5}
 nav button{border:0;border-radius:10px;padding:10px 16px;color:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;opacity:.55}
 nav button.on{opacity:1;outline:2px solid #fff3}
@@ -23,15 +24,15 @@ h2{margin:18px 0 10px;font-size:18px}
 .cd h3{margin:0 0 12px;font-size:15px;color:var(--m)}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;background:var(--c);border-radius:12px;overflow:hidden}
-th{background:var(--c2);color:var(--m);font-weight:700;text-align:right;padding:10px;white-space:nowrap}
-td{padding:9px 10px;border-top:1px solid #ffffff14;white-space:nowrap}
+th{background:var(--c2);color:var(--m);font-weight:700;text-align:start;padding:10px;white-space:nowrap}
+td{padding:9px 10px;border-top:1px solid #ffffff14;white-space:nowrap;text-align:start}
 tr.tot td{background:var(--c2);font-weight:700}
 button{font:inherit;background:var(--c2);color:var(--t);border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
 button.p{background:var(--a);color:#03233a;font-weight:700}
 button.d{background:#7f1d1d}
 .ac{display:flex;gap:6px}
 .bar{display:flex;align-items:center;gap:8px;margin:8px 0}
-.bar span{width:60px;color:var(--m)}
+.bar span{width:70px;color:var(--m);white-space:nowrap}
 .bar i{display:block;height:14px;border-radius:7px;background:var(--a);min-width:2px}
 .bar u{text-decoration:none;font-size:13px}
 .al{padding:9px 12px;border-radius:10px;margin-bottom:8px;background:#ffffff0d;border-inline-start:4px solid var(--y)}
@@ -49,13 +50,25 @@ label{display:block;margin-bottom:10px;color:var(--m);font-size:13px}
 input,select{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #ffffff25;background:var(--bg);color:var(--t);font:inherit}
 .se{max-width:300px;margin-bottom:10px}
 .lg{font-size:12px;color:var(--m);margin-top:30px;text-align:center}
+#lock-screen{min-height:calc(100vh - 76px);display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-card{background:var(--c);border-radius:16px;padding:26px 22px;width:100%;max-width:380px;border:1px solid #ffffff1c;box-shadow:0 12px 30px #0006}
+.lock-card h2{margin:0 0 8px;font-size:20px}
+.lock-card p{margin:0 0 16px;color:var(--m);font-size:13px;line-height:1.6}
+.lock-err{color:var(--r);font-size:13px;margin-bottom:10px;min-height:18px}
 @media print{nav,button,header .no,.top button{display:none!important}body{background:#fff;color:#000}table,td,th{color:#000;background:#fff}}
 @media(prefers-reduced-motion:no-preference){.k{animation:up .5s both}@keyframes up{from{opacity:0;transform:translateY(10px)}}}
 </style>
 </head>
 <body>
-<header><h1>🐣 لوحة إدارة الفقاسة</h1><div class="no" id="dt"></div></header>
-<nav id="nav"></nav>
+<header>
+  <h1 id="app-title">🐣 لوحة إدارة الفقاسة</h1>
+  <div class="h-right">
+    <div class="no" id="dt"></div>
+    <button class="no" id="lang-btn" onclick="toggleLang()">English</button>
+    <button class="no" id="logout-btn" style="display:none" onclick="logout()">خروج</button>
+  </div>
+</header>
+<nav id="nav" style="display:none"></nav>
 <main id="app"></main>
 <div id="m"></div>
 
@@ -66,7 +79,321 @@ const $=s=>document.querySelector(s),n=x=>(+x||0).toLocaleString('en-US'),pc=(a,
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),today=new Date().toISOString().slice(0,10);
 const addD=(d,k)=>d?new Date(+new Date(d)+k*864e5).toISOString().slice(0,10):'';
 const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
-const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+/* ---------- Bilingual dictionary ---------- */
+const LANG_KEY = 'hm_lang_v1';
+let LANG = 'ar';
+try{const savedL = localStorage.getItem(LANG_KEY); if(savedL === 'en' || savedL === 'ar') LANG = savedL;}catch(e){}
+
+const I18N = {
+  ar: {
+    appTitle: '🐣 لوحة إدارة الفقاسة',
+    pageTitle: 'إدارة الفقاسة | Hatchery Management',
+    langBtn: 'English',
+    logout: 'خروج',
+    locale: 'ar-EG',
+    months: ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
+    tabs: {dash:'الداشبورد',st:'المحطات',med:'الأدوية',nit:'النيتروجين',wk:'العمال',inv:'المخزن',rep:'التقارير'},
+    lockTitle: '🔒 تسجيل الدخول للوحة',
+    lockDesc: 'أدخل كلمة المرور للوصول إلى بيانات وإدارة الفقاسة.',
+    passLabel: 'كلمة المرور',
+    loginBtn: 'دخول',
+    passErr: 'كلمة المرور غير صحيحة، حاول مرة أخرى.',
+    syncing: 'جاري المزامنة مع Firebase...',
+    saving: 'جاري الحفظ في Firebase...',
+    synced: 'متصل ومحدّث مع Firebase Realtime Database',
+    syncErr: 'تعذر الحفظ في Firebase (محفوظ محلياً مؤقتاً)',
+    addBtn: '+ إضافة',
+    edit: 'تعديل',
+    add: 'إضافة',
+    save: 'حفظ',
+    cancel: 'إلغاء',
+    confirmDel: 'تأكيد الحذف؟',
+    emptyRow: 'لا توجد بيانات. اضغط «إضافة» للبدء.',
+    searchPh: 'بحث بالاسم أو الكود...',
+    back: '← رجوع',
+    stationPrefix: 'محطة',
+    batchesTitle: 'الدفعات',
+    stationsTitle: 'المحطات',
+    outBadge: 'خارج الإنتاج',
+    eggs: 'بيض',
+    chicks: 'كتاكيت',
+    hatchRate: 'نسبة الفقس',
+    batchCountSuffix: 'دفعة',
+    open: 'فتح',
+    run: 'تشغيل',
+    stop: 'إيقاف',
+    medsTitle: 'الأدوية',
+    medLogTitle: 'سجل الاستهلاك اليومي',
+    supplyTitle: 'سجل الوارد من الشركة',
+    nitRem: 'المتبقي (دورق)',
+    nitAvg: 'متوسط الاستهلاك اليومي',
+    nitLeft: 'يكفي لحوالي',
+    daysUnit: 'يوم',
+    nitLogTitle: 'سجل النيتروجين',
+    workersTitle: 'العمال والإجازات',
+    invTitle: 'الأصناف',
+    issueTitle: 'سجل الصرف',
+    repTitle: 'الجرد الشهري والسنوي',
+    exportCsv: 'تصدير Excel',
+    print: 'طباعة',
+    monthCol: 'الشهر',
+    eggsChicksSub: 'بيض / كتاكيت',
+    totalEggs: 'إجمالي البيض',
+    totalChicks: 'إجمالي الكتاكيت',
+    totalPrefix: 'إجمالي',
+    kpiEggs: 'إجمالي البيض',
+    kpiChicks: 'إجمالي الكتاكيت',
+    kpiHatch: 'نسبة الفقس الكلية',
+    kpiActiveSt: 'محطات تعمل',
+    kpiAlerts: 'التنبيهات',
+    chartOverall: 'نسبة الفقس الكلية',
+    chartBySt: 'نسبة الفقس لكل محطة',
+    chartMonthly: 'الكتاكيت شهرياً',
+    alertsTitle: 'التنبيهات',
+    allGood: 'كل شيء تمام، لا توجد تنبيهات.',
+    hatchPctCol: 'نسبة الفقس',
+    stockBottles: 'المخزون (عبوات)',
+    stockDoses: 'المخزون (جرعات)',
+    statusCol: 'الحالة',
+    lowStock: 'قارب على النفاد',
+    enough: 'كافي',
+    usedDoses: 'جرعات مستخدمة',
+    expReturn: 'العودة المتوقعة',
+    daysSinceReturn: 'أيام منذ العودة',
+    balanceCol: 'الرصيد',
+    returned: 'رجع للعمل',
+    late: 'متأخر',
+    notStarted: 'لم تبدأ',
+    onLeave: 'في إجازة',
+    fill: 'تعبئة',
+    consume: 'استهلاك',
+    fields: {
+      stName: 'اسم المحطة',
+      date: 'التاريخ',
+      age: 'عمر القطيع (أسبوع)',
+      eggs: 'بيض داخل المكنة',
+      chicks: 'كتاكيت خارجة',
+      fert: 'الخصوبة %',
+      medName: 'اسم الدواء',
+      dpb: 'جرعات في العبوة',
+      alert: 'حد التنبيه (جرعات)',
+      medRef: 'الدواء',
+      bottlesUsed: 'عبوات مستخدمة',
+      chicksCount: 'عدد الكتاكيت',
+      note: 'الوجهة',
+      bottlesIn: 'عبوات واردة',
+      batchNo: 'رقم التشغيلة',
+      nitType: 'النوع',
+      nitQty: 'الكمية (دورق)',
+      wName: 'الاسم',
+      wFile: 'رقم الملف',
+      wStart: 'بداية الإجازة',
+      wDays: 'مدة الإجازة (يوم)',
+      wBack: 'تاريخ العودة الفعلي',
+      code: 'الكود',
+      itemName: 'اسم الصنف',
+      cat: 'النوع',
+      loc: 'المكان',
+      qty: 'الكمية',
+      issueQty: 'الكمية المصروفة',
+      by: 'استلمها'
+    },
+    alertBatch: (name, pct, age) => `${name}: آخر دفعة نسبة فقسها ${pct} (عمر القطيع ${age} أسبوع)`,
+    alertMed: (name, doses) => `دواء ${name} قارب على النفاد: ${doses} جرعة`,
+    alertNit: (days) => `النيتروجين يكفي حوالي ${days} يوم`,
+    alertWk: (name, exp) => `${name} لم يسجَّل رجوعه بعد (المتوقع ${exp})`,
+    alertInv: (name, b) => `الصنف ${name} رصيده ${b}`
+  },
+  en: {
+    appTitle: '🐣 Hatchery Management',
+    pageTitle: 'Hatchery Management | إدارة الفقاسة',
+    langBtn: 'عربي',
+    logout: 'Logout',
+    locale: 'en-US',
+    months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+    tabs: {dash:'Dashboard',st:'Stations',med:'Medications',nit:'Nitrogen',wk:'Workers',inv:'Inventory',rep:'Reports'},
+    lockTitle: '🔒 Dashboard Login',
+    lockDesc: 'Enter the password to access hatchery data and management.',
+    passLabel: 'Password',
+    loginBtn: 'Sign In',
+    passErr: 'Incorrect password, please try again.',
+    syncing: 'Syncing with Firebase...',
+    saving: 'Saving to Firebase...',
+    synced: 'Connected & synced with Firebase Realtime Database',
+    syncErr: 'Failed to save to Firebase (saved locally temporarily)',
+    addBtn: '+ Add',
+    edit: 'Edit',
+    add: 'Add',
+    save: 'Save',
+    cancel: 'Cancel',
+    confirmDel: 'Confirm deletion?',
+    emptyRow: 'No records yet. Click "+ Add" to start.',
+    searchPh: 'Search by name or code...',
+    back: '← Back',
+    stationPrefix: 'Station',
+    batchesTitle: 'Batches',
+    stationsTitle: 'Stations',
+    outBadge: 'Out of Production',
+    eggs: 'Eggs',
+    chicks: 'Chicks',
+    hatchRate: 'Hatch Rate',
+    batchCountSuffix: 'batches',
+    open: 'Open',
+    run: 'Activate',
+    stop: 'Deactivate',
+    medsTitle: 'Medications',
+    medLogTitle: 'Daily Usage Log',
+    supplyTitle: 'Supplier Deliveries Log',
+    nitRem: 'Remaining (Tanks)',
+    nitAvg: 'Daily Avg Usage',
+    nitLeft: 'Est. Days Left',
+    daysUnit: 'days',
+    nitLogTitle: 'Nitrogen Log',
+    workersTitle: 'Workers & Leaves',
+    invTitle: 'Inventory Items',
+    issueTitle: 'Issue Log',
+    repTitle: 'Monthly & Yearly Report',
+    exportCsv: 'Export Excel',
+    print: 'Print',
+    monthCol: 'Month',
+    eggsChicksSub: 'Eggs / Chicks',
+    totalEggs: 'Total Eggs',
+    totalChicks: 'Total Chicks',
+    totalPrefix: 'Total',
+    kpiEggs: 'Total Eggs',
+    kpiChicks: 'Total Chicks',
+    kpiHatch: 'Overall Hatch Rate',
+    kpiActiveSt: 'Active Stations',
+    kpiAlerts: 'Alerts',
+    chartOverall: 'Overall Hatch Rate',
+    chartBySt: 'Hatch Rate by Station',
+    chartMonthly: 'Monthly Chicks',
+    alertsTitle: 'Alerts',
+    allGood: 'Everything looks good, no alerts.',
+    hatchPctCol: 'Hatch %',
+    stockBottles: 'Stock (Bottles)',
+    stockDoses: 'Stock (Doses)',
+    statusCol: 'Status',
+    lowStock: 'Low Stock',
+    enough: 'Sufficient',
+    usedDoses: 'Used Doses',
+    expReturn: 'Expected Return',
+    daysSinceReturn: 'Days Since Return',
+    balanceCol: 'Balance',
+    returned: 'Returned',
+    late: 'Overdue',
+    notStarted: 'Upcoming',
+    onLeave: 'On Leave',
+    fill: 'Refill',
+    consume: 'Consumption',
+    fields: {
+      stName: 'Station Name',
+      date: 'Date',
+      age: 'Flock Age (Weeks)',
+      eggs: 'Eggs Set',
+      chicks: 'Chicks Hatched',
+      fert: 'Fertility %',
+      medName: 'Medication Name',
+      dpb: 'Doses per Bottle',
+      alert: 'Alert Threshold (Doses)',
+      medRef: 'Medication',
+      bottlesUsed: 'Bottles Used',
+      chicksCount: 'Chicks Count',
+      note: 'Destination',
+      bottlesIn: 'Bottles Received',
+      batchNo: 'Batch No.',
+      nitType: 'Type',
+      nitQty: 'Quantity (Tanks)',
+      wName: 'Name',
+      wFile: 'File No.',
+      wStart: 'Leave Start',
+      wDays: 'Duration (Days)',
+      wBack: 'Actual Return Date',
+      code: 'Code',
+      itemName: 'Item Name',
+      cat: 'Category',
+      loc: 'Location',
+      qty: 'Quantity',
+      issueQty: 'Issued Qty',
+      by: 'Received By'
+    },
+    alertBatch: (name, pct, age) => `${name}: latest batch hatch rate is ${pct} (flock age ${age} wks)`,
+    alertMed: (name, doses) => `${name} is low on stock: ${doses} doses left`,
+    alertNit: (days) => `Nitrogen will last roughly ${days} days`,
+    alertWk: (name, exp) => `${name} has not returned yet (expected ${exp})`,
+    alertInv: (name, b) => `Item ${name} balance is ${b}`
+  }
+};
+
+const T = () => I18N[LANG];
+
+function applyLangDirection(){
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  document.title = T().pageTitle;
+  $('#app-title').textContent = T().appTitle;
+  $('#lang-btn').textContent = T().langBtn;
+  $('#logout-btn').textContent = T().logout;
+}
+
+function toggleLang(){
+  LANG = LANG === 'ar' ? 'en' : 'ar';
+  try{localStorage.setItem(LANG_KEY, LANG);}catch(e){}
+  applyLangDirection();
+  if(!unlocked) renderLock();
+  else go();
+}
+
+/* ---------- Simple password gate ---------- */
+const ACCESS_PASS = 'naif2026';
+const AUTH_KEY = 'hm_unlocked_v1';
+let unlocked = false;
+try{unlocked = sessionStorage.getItem(AUTH_KEY) === '1';}catch(e){}
+
+function checkPass(ev){
+  if(ev) ev.preventDefault();
+  const inp = $('#pass-input');
+  const err = $('#pass-err');
+  if(!inp) return;
+  if(inp.value === ACCESS_PASS){
+    unlocked = true;
+    try{sessionStorage.setItem(AUTH_KEY, '1');}catch(e){}
+    $('#nav').style.display = '';
+    $('#logout-btn').style.display = '';
+    go();
+  }else{
+    err.textContent = T().passErr;
+    inp.value = '';
+    inp.focus();
+  }
+}
+
+function logout(){
+  unlocked = false;
+  try{sessionStorage.removeItem(AUTH_KEY);}catch(e){}
+  $('#nav').style.display = 'none';
+  $('#logout-btn').style.display = 'none';
+  $('#m').className = '';
+  renderLock();
+}
+
+function renderLock(){
+  $('#nav').style.display = 'none';
+  $('#logout-btn').style.display = 'none';
+  $('#app').innerHTML = `
+    <div id="lock-screen">
+      <form class="lock-card" onsubmit="checkPass(event)">
+        <h2>${T().lockTitle}</h2>
+        <p>${T().lockDesc}</p>
+        <label>${T().passLabel}
+          <input id="pass-input" type="password" autocomplete="current-password" required autofocus>
+        </label>
+        <div class="lock-err" id="pass-err"></div>
+        <button class="p" type="submit" style="width:100%">${T().loginBtn}</button>
+      </form>
+    </div>`;
+}
 
 /* ---------- Firebase Realtime Database storage ---------- */
 const firebaseConfig = {
@@ -113,19 +440,20 @@ function seed(){
  issue:[{id:id(),date:'2026-05-24',code:'B12',qty:1,by:'Arone'}]}}
 if(!S)S=seed();
 
-let syncStatus = 'جاري المزامنة مع Firebase...';
+let syncKey = 'syncing';
 let ignoreNextRemote = false;
+const getSyncText = () => T()[syncKey] || T().syncing;
 
 function save(){
   try{localStorage.setItem('hm',JSON.stringify(S))}catch(e){}
-  syncStatus = 'جاري الحفظ في Firebase...';
+  syncKey = 'saving';
   ignoreNextRemote = true;
   dbRef.set(S).then(()=>{
-    syncStatus = 'متصل ومحدّث مع Firebase Realtime Database';
+    syncKey = 'synced';
     setTimeout(()=>{ignoreNextRemote = false;}, 300);
     renderFooter();
   }).catch(()=>{
-    syncStatus = 'تعذر الحفظ في Firebase (محفوظ محلياً مؤقتاً)';
+    syncKey = 'syncErr';
     ignoreNextRemote = false;
     renderFooter();
   });
@@ -137,136 +465,155 @@ dbRef.on('value', snap => {
   if(val){
     S = normalizeState(val);
     try{localStorage.setItem('hm',JSON.stringify(S))}catch(e){}
-    syncStatus = 'متصل ومحدّث مع Firebase Realtime Database';
-    go();
+    syncKey = 'synced';
+    if(unlocked) go();
   }else{
     dbRef.set(S);
   }
 });
 
 /* ---------- field definitions ---------- */
-const F={
- st:[['name','اسم المحطة','text']],
- batches:[['date','التاريخ','date'],['age','عمر القطيع (أسبوع)','number'],['eggs','بيض داخل المكنة','number'],['chicks','كتاكيت خارجة','number'],['fert','الخصوبة %','number']],
- meds:[['name','اسم الدواء','text'],['dpb','جرعات في العبوة','number'],['alert','حد التنبيه (جرعات)','number']],
- medLog:[['med','الدواء','ref:meds'],['date','التاريخ','date'],['bottles','عبوات مستخدمة','number'],['chicks','عدد الكتاكيت','number'],['note','الوجهة','text']],
- supply:[['med','الدواء','ref:meds'],['date','التاريخ','date'],['bottles','عبوات واردة','number'],['batch','رقم التشغيلة','text']],
- nit:[['date','التاريخ','date'],['type','النوع','sel:تعبئة,استهلاك'],['qty','الكمية (دورق)','number']],
- workers:[['name','الاسم','text'],['file','رقم الملف','text'],['start','بداية الإجازة','date'],['days','مدة الإجازة (يوم)','number'],['back','تاريخ العودة الفعلي','date']],
- inv:[['code','الكود','text'],['name','اسم الصنف','text'],['cat','النوع','text'],['loc','المكان','text'],['qty','الكمية','number']],
- issue:[['date','التاريخ','date'],['code','كود الصنف','text'],['qty','الكمية المصروفة','number'],['by','استلمها','text']]};
+const getFields = () => {
+  const f = T().fields;
+  return {
+    st:[['name',f.stName,'text']],
+    batches:[['date',f.date,'date'],['age',f.age,'number'],['eggs',f.eggs,'number'],['chicks',f.chicks,'number'],['fert',f.fert,'number']],
+    meds:[['name',f.medName,'text'],['dpb',f.dpb,'number'],['alert',f.alert,'number']],
+    medLog:[['med',f.medRef,'ref:meds'],['date',f.date,'date'],['bottles',f.bottlesUsed,'number'],['chicks',f.chicksCount,'number'],['note',f.note,'text']],
+    supply:[['med',f.medRef,'ref:meds'],['date',f.date,'date'],['bottles',f.bottlesIn,'number'],['batch',f.batchNo,'text']],
+    nit:[['date',f.date,'date'],['type',f.nitType,'sel:nitType'],['qty',f.nitQty,'number']],
+    workers:[['name',f.wName,'text'],['file',f.wFile,'text'],['start',f.wStart,'date'],['days',f.wDays,'number'],['back',f.wBack,'date']],
+    inv:[['code',f.code,'text'],['name',f.itemName,'text'],['cat',f.cat,'text'],['loc',f.loc,'text'],['qty',f.qty,'number']],
+    issue:[['date',f.date,'date'],['code',f.code,'text'],['qty',f.issueQty,'number'],['by',f.by,'text']]
+  };
+};
+
+const normNitType = v => (v === 'تعبئة' || v === 'fill') ? 'تعبئة' : 'استهلاك';
+const dispNitType = v => normNitType(v) === 'تعبئة' ? T().fill : T().consume;
+
 const sum=(a,f)=>a.reduce((s,x)=>s+(+x[f]||0),0);
 const medName=i=>(S.meds.find(m=>m.id==i)||{}).name||'';
 const stock=m=>sum(S.supply.filter(x=>x.med==m.id),'bottles')-sum(S.medLog.filter(x=>x.med==m.id),'bottles');
 const bal=r=>(+r.qty||0)-sum(S.issue.filter(x=>x.code==r.code),'qty');
-const nitInfo=()=>{const f=sum(S.nit.filter(x=>x.type=='تعبئة'),'qty'),u=S.nit.filter(x=>x.type=='استهلاك'),us=sum(u,'qty'),ds=S.nit.map(x=>x.date).sort(),span=ds.length>1?Math.max(1,dd(ds[0],ds[ds.length-1])):1,avg=us/span,rem=f-us;return{rem,avg,left:avg>0?rem/avg:null}};
+const nitInfo=()=>{const f=sum(S.nit.filter(x=>normNitType(x.type)=='تعبئة'),'qty'),u=S.nit.filter(x=>normNitType(x.type)=='استهلاك'),us=sum(u,'qty'),ds=S.nit.map(x=>x.date).sort(),span=ds.length>1?Math.max(1,dd(ds[0],ds[ds.length-1])):1,avg=us/span,rem=f-us;return{rem,avg,left:avg>0?rem/avg:null}};
 const rate=(a,b)=>`<span class="pill ${pc(a,b)>=80?'good':pc(a,b)>=70?'warn':'bad'}">${f1(pc(a,b))}</span>`;
-const wstat=w=>w.back?'<span class="pill good">رجع للعمل</span>':(addD(w.start,w.days)<today?'<span class="pill bad">متأخر</span>':w.start>today?'<span class="pill warn">لم تبدأ</span>':'<span class="pill warn">في إجازة</span>');
-const X={
- batches:[['نسبة الفقس',r=>rate(r.chicks,r.eggs)]],
- meds:[['المخزون (عبوات)',r=>n(stock(r))],['المخزون (جرعات)',r=>n(stock(r)*r.dpb)],['الحالة',r=>stock(r)*r.dpb<r.alert?'<span class="pill bad">قارب على النفاد</span>':'<span class="pill good">كافي</span>']],
- medLog:[['جرعات مستخدمة',r=>n(r.bottles*((S.meds.find(m=>m.id==r.med)||{}).dpb||0))]],
- workers:[['العودة المتوقعة',r=>addD(r.start,r.days)],['أيام منذ العودة',r=>r.back?Math.max(0,dd(r.back,today)):'-'],['الحالة',wstat]],
- inv:[['الرصيد',r=>`<b style="color:${bal(r)<=2?'var(--r)':'var(--g)'}">${bal(r)}</b>`]]};
+const wstat=w=>w.back?`<span class="pill good">${T().returned}</span>`:(addD(w.start,w.days)<today?`<span class="pill bad">${T().late}</span>`:w.start>today?`<span class="pill warn">${T().notStarted}</span>`:`<span class="pill warn">${T().onLeave}</span>`);
+
+const getExtraCols = () => ({
+  batches:[[T().hatchPctCol,r=>rate(r.chicks,r.eggs)]],
+  meds:[[T().stockBottles,r=>n(stock(r))],[T().stockDoses,r=>n(stock(r)*r.dpb)],[T().statusCol,r=>stock(r)*r.dpb<r.alert?`<span class="pill bad">${T().lowStock}</span>`:`<span class="pill good">${T().enough}</span>`]],
+  medLog:[[T().usedDoses,r=>n(r.bottles*((S.meds.find(m=>m.id==r.med)||{}).dpb||0))]],
+  workers:[[T().expReturn,r=>addD(r.start,r.days)],[T().daysSinceReturn,r=>r.back?Math.max(0,dd(r.back,today)):'-'],[T().statusCol,wstat]],
+  inv:[[T().balanceCol,r=>`<b style="color:${bal(r)<=2?'var(--r)':'var(--g)'}">${bal(r)}</b>`]]
+});
 
 /* ---------- generic table + form ---------- */
-const show=(f,v)=>f[2].startsWith('ref:')?medName(v):(v??'');
+const show=(f,v)=>{
+  if(f[2].startsWith('ref:')) return medName(v);
+  if(f[2]=='sel:nitType') return dispNitType(v);
+  return v ?? '';
+};
 function tbl(k,rows){
- const fs=F[k],ex=X[k]||[];
+ const fs=getFields()[k],ex=getExtraCols()[k]||[];
  let h='<div class="tw"><table><tr>'+fs.map(f=>'<th>'+f[1]).join('')+ex.map(e=>'<th>'+e[0]).join('')+'<th></tr>';
  rows.forEach(r=>{h+='<tr>'+fs.map(f=>'<td>'+show(f,r[f[0]])+'</td>').join('')+ex.map(e=>'<td>'+e[1](r)+'</td>').join('')+`<td class="ac"><button onclick="frm('${k}','${r.id}')">✎</button><button class="d" onclick="del('${k}','${r.id}')">🗑</button></td></tr>`});
- if(!rows.length)h+=`<tr><td colspan="${fs.length+ex.length+1}">لا توجد بيانات. اضغط «إضافة» للبدء.</td></tr>`;
+ if(!rows.length)h+=`<tr><td colspan="${fs.length+ex.length+1}">${T().emptyRow}</td></tr>`;
  return h+'</table></div>'}
-const head=(t,k,pre)=>`<div class="top"><h2>${t}</h2><button class="p" onclick="frm('${k}',null,${pre?`{st:'${pre}'}`:'{}'})">+ إضافة</button></div>`;
+const head=(t,k,pre)=>`<div class="top"><h2>${t}</h2><button class="p" onclick="frm('${k}',null,${pre?`{st:'${pre}'}`:'{}'})">${T().addBtn}</button></div>`;
 let PRE={};
 function frm(k,rid,pre){
  PRE=pre||{};const r=rid?S[k].find(x=>x.id==rid):{};
- const h=F[k].map(f=>{const t=f[2],v=r[f[0]]??'';let i;
+ const h=getFields()[k].map(f=>{const t=f[2],v=r[f[0]]??'';let i;
   if(t.startsWith('ref:'))i=`<select name="${f[0]}">`+S[t.slice(4)].map(o=>`<option value="${o.id}" ${o.id==v?'selected':''}>${o.name}</option>`).join('')+'</select>';
-  else if(t.startsWith('sel:'))i=`<select name="${f[0]}">`+t.slice(4).split(',').map(o=>`<option ${o==v?'selected':''}>${o}</option>`).join('')+'</select>';
+  else if(t=='sel:nitType'){const cur=normNitType(v);i=`<select name="${f[0]}"><option value="تعبئة" ${cur=='تعبئة'?'selected':''}>${T().fill}</option><option value="استهلاك" ${cur=='استهلاك'?'selected':''}>${T().consume}</option></select>`;}
   else i=`<input name="${f[0]}" type="${t}" value="${v}" step="any">`;
   return `<label>${f[1]}${i}</label>`}).join('');
- $('#m').innerHTML=`<div class="box"><h3>${rid?'تعديل':'إضافة'}</h3>${h}<div class="ac"><button class="p" onclick="sv('${k}','${rid||''}')">حفظ</button><button onclick="cm()">إلغاء</button></div></div>`;
+ $('#m').innerHTML=`<div class="box"><h3>${rid?T().edit:T().add}</h3>${h}<div class="ac"><button class="p" onclick="sv('${k}','${rid||''}')">${T().save}</button><button onclick="cm()">${T().cancel}</button></div></div>`;
  $('#m').className='on'}
 const cm=()=>$('#m').className='';
 function sv(k,rid){
- const o={};F[k].forEach(f=>{const e=$('#m [name='+f[0]+']');o[f[0]]=f[2]=='number'&&e.value!==''?+e.value:e.value});
+ const o={};getFields()[k].forEach(f=>{const e=$('#m [name='+f[0]+']');o[f[0]]=f[2]=='number'&&e.value!==''?+e.value:e.value});
  if(rid)Object.assign(S[k].find(x=>x.id==rid),o);else S[k].push({id:id(),...o,...PRE});
  save();cm();go()}
-function del(k,rid){if(confirm('تأكيد الحذف؟')){S[k]=S[k].filter(x=>x.id!=rid);if(k=='st')S.batches=S.batches.filter(b=>b.st!=rid);save();go()}}
+function del(k,rid){if(confirm(T().confirmDel)){S[k]=S[k].filter(x=>x.id!=rid);if(k=='st')S.batches=S.batches.filter(b=>b.st!=rid);save();go()}}
 const flt=e=>{const q=e.value.toLowerCase();e.parentNode.querySelectorAll('tr').forEach((r,i)=>{if(i)r.style.display=r.textContent.toLowerCase().includes(q)?'':'none'})};
 
 /* ---------- views ---------- */
 let V='dash',SEL=null,YR=new Date().getFullYear();
-const TABS=[['dash','الداشبورد','#2563eb'],['st','المحطات','#0891b2'],['med','الأدوية','#7c3aed'],['nit','النيتروجين','#0d9488'],['wk','العمال','#d97706'],['inv','المخزن','#db2777'],['rep','التقارير','#16a34a']];
+const TAB_META=[['dash','#2563eb'],['st','#0891b2'],['med','#7c3aed'],['nit','#0d9488'],['wk','#d97706'],['inv','#db2777'],['rep','#16a34a']];
 const act=()=>S.st.filter(s=>!s.out);
 const sb=sid=>S.batches.filter(b=>b.st==sid).sort((a,b)=>b.date.localeCompare(a.date));
 function alerts(){
  const A=[];
- act().forEach(s=>{const l=sb(s.id)[0];if(l&&pc(l.chicks,l.eggs)<70)A.push(['r',`${s.name}: آخر دفعة نسبة فقسها ${f1(pc(l.chicks,l.eggs))} (عمر القطيع ${l.age} أسبوع)`])});
- S.meds.forEach(m=>{if(stock(m)*m.dpb<m.alert)A.push(['r',`دواء ${m.name} قارب على النفاد: ${n(stock(m)*m.dpb)} جرعة`])});
- const ni=nitInfo();if(ni.left!==null&&ni.left<=7)A.push(['r',`النيتروجين يكفي حوالي ${Math.max(0,Math.floor(ni.left))} يوم`]);
- S.workers.forEach(w=>{if(!w.back&&addD(w.start,w.days)<today)A.push(['',`${w.name} لم يسجَّل رجوعه بعد (المتوقع ${addD(w.start,w.days)})`])});
- S.inv.forEach(i=>{if(bal(i)<=2)A.push(['',`الصنف ${i.name} رصيده ${bal(i)}`])});
+ act().forEach(s=>{const l=sb(s.id)[0];if(l&&pc(l.chicks,l.eggs)<70)A.push(['r',T().alertBatch(s.name,f1(pc(l.chicks,l.eggs)),l.age)])});
+ S.meds.forEach(m=>{if(stock(m)*m.dpb<m.alert)A.push(['r',T().alertMed(m.name,n(stock(m)*m.dpb))])});
+ const ni=nitInfo();if(ni.left!==null&&ni.left<=7)A.push(['r',T().alertNit(Math.max(0,Math.floor(ni.left)))]);
+ S.workers.forEach(w=>{if(!w.back&&addD(w.start,w.days)<today)A.push(['',T().alertWk(w.name,addD(w.start,w.days))])});
+ S.inv.forEach(i=>{if(bal(i)<=2)A.push(['',T().alertInv(i.name,bal(i))])});
  return A}
 function donut(p,c){const L=2*Math.PI*40;return`<svg viewBox="0 0 100 100" width="140"><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff1a" stroke-width="14"/><circle cx="50" cy="50" r="40" fill="none" stroke="${c}" stroke-width="14" stroke-dasharray="${p/100*L} ${L}" transform="rotate(-90 50 50)" stroke-linecap="round"/><text x="50" y="56" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">${Math.round(p)}%</text></svg>`}
-function bars(items,col){const mx=Math.max(1,...items.map(i=>i[1]));return items.map(i=>`<div class="bar"><span>${i[0]}</span><i style="width:${i[1]/mx*70}%;background:${col}"></i><u>${i[2]}</u></div>`).join('')}
+function bars(items,col){const mx=Math.max(1,...items.map(i=>i[1]));return items.map(i=>`<div class="bar"><span>${i[0]}</span><i style="width:${i[1]/mx*68}%;background:${col}"></i><u>${i[2]}</u></div>`).join('')}
 
 function dash(){
- const ids=act().map(s=>s.id),B=S.batches.filter(b=>ids.includes(b.st)),E=sum(B,'eggs'),C=sum(B,'chicks'),A=alerts();
- const yb=S.batches.filter(b=>b.date.startsWith(YR)),ms=MN.map((m,i)=>[m.slice(0,4),sum(yb.filter(b=>+b.date.slice(5,7)==i+1),'chicks'),n(sum(yb.filter(b=>+b.date.slice(5,7)==i+1),'chicks'))]);
+ const ids=act().map(s=>s.id),B=S.batches.filter(b=>ids.includes(b.st)),E=sum(B,'eggs'),C=sum(B,'chicks'),A=alerts(),mn=T().months;
+ const yb=S.batches.filter(b=>b.date.startsWith(YR)),ms=mn.map((m,i)=>[m.slice(0,3),sum(yb.filter(b=>+b.date.slice(5,7)==i+1),'chicks'),n(sum(yb.filter(b=>+b.date.slice(5,7)==i+1),'chicks'))]);
  return`<div class="kp" style="margin-top:6px">
- <div class="k" style="background:#2563eb">إجمالي البيض<b>${n(E)}</b></div>
- <div class="k" style="background:#0d9488">إجمالي الكتاكيت<b>${n(C)}</b></div>
- <div class="k" style="background:#7c3aed">نسبة الفقس الكلية<b>${f1(pc(C,E))}</b></div>
- <div class="k" style="background:#d97706">محطات تعمل<b>${ids.length}</b></div>
- <div class="k" style="background:${A.length?'#dc2626':'#16a34a'}">التنبيهات<b>${A.length}</b></div></div>
+ <div class="k" style="background:#2563eb">${T().kpiEggs}<b>${n(E)}</b></div>
+ <div class="k" style="background:#0d9488">${T().kpiChicks}<b>${n(C)}</b></div>
+ <div class="k" style="background:#7c3aed">${T().kpiHatch}<b>${f1(pc(C,E))}</b></div>
+ <div class="k" style="background:#d97706">${T().kpiActiveSt}<b>${ids.length}</b></div>
+ <div class="k" style="background:${A.length?'#dc2626':'#16a34a'}">${T().kpiAlerts}<b>${A.length}</b></div></div>
  <div class="g2">
- <div class="cd"><h3>نسبة الفقس الكلية</h3><div style="text-align:center">${donut(pc(C,E),'var(--g)')}</div></div>
- <div class="cd"><h3>نسبة الفقس لكل محطة</h3>${bars(act().map(s=>{const b=sb(s.id);return[s.name,pc(sum(b,'chicks'),sum(b,'eggs')),f1(pc(sum(b,'chicks'),sum(b,'eggs')))]}),'var(--a)')}</div>
- <div class="cd"><h3>الكتاكيت شهرياً ${YR}</h3>${bars(ms,'var(--p)')}</div>
- <div class="cd"><h3>التنبيهات</h3>${A.length?A.map(a=>`<div class="al ${a[0]}">${a[1]}</div>`).join(''):'<div class="al ok">كل شيء تمام، لا توجد تنبيهات.</div>'}</div></div>`}
+ <div class="cd"><h3>${T().chartOverall}</h3><div style="text-align:center">${donut(pc(C,E),'var(--g)')}</div></div>
+ <div class="cd"><h3>${T().chartBySt}</h3>${bars(act().map(s=>{const b=sb(s.id);return[s.name,pc(sum(b,'chicks'),sum(b,'eggs')),f1(pc(sum(b,'chicks'),sum(b,'eggs')))]}),'var(--a)')}</div>
+ <div class="cd"><h3>${T().chartMonthly} ${YR}</h3>${bars(ms,'var(--p)')}</div>
+ <div class="cd"><h3>${T().alertsTitle}</h3>${A.length?A.map(a=>`<div class="al ${a[0]}">${a[1]}</div>`).join(''):`<div class="al ok">${T().allGood}</div>`}</div></div>`}
 
 function stv(){
  if(SEL){const s=S.st.find(x=>x.id==SEL),b=sb(SEL),E=sum(b,'eggs'),C=sum(b,'chicks');
-  return`<div class="top"><h2>محطة ${s.name}</h2><button onclick="SEL=null;go()">← رجوع</button></div>
-  <div class="kp"><div class="k" style="background:#2563eb">بيض<b>${n(E)}</b></div><div class="k" style="background:#0d9488">كتاكيت<b>${n(C)}</b></div><div class="k" style="background:#7c3aed">نسبة الفقس<b>${f1(pc(C,E))}</b></div></div>
-  ${head('الدفعات','batches',SEL)}${tbl('batches',b)}`}
- return head('المحطات','st')+'<div class="sc">'+S.st.map(s=>{const b=sb(s.id),E=sum(b,'eggs'),C=sum(b,'chicks');
-  return`<div class="cd" style="${s.out?'opacity:.55':''}"><h3 style="font-size:18px;color:var(--t)">${s.name} ${s.out?'<span class="pill bad">خارج الإنتاج</span>':''}</h3><div>بيض: ${n(E)}</div><div>كتاكيت: ${n(C)}</div><div style="margin:6px 0">نسبة الفقس: ${rate(C,E)}</div><div>${b.length} دفعة</div>
-  <div class="ac" style="margin-top:10px;flex-wrap:wrap"><button class="p" onclick="SEL='${s.id}';go()">فتح</button><button onclick="out('${s.id}')">${s.out?'تشغيل':'إيقاف'}</button><button onclick="frm('st','${s.id}')">✎</button><button class="d" onclick="del('st','${s.id}')">🗑</button></div></div>`}).join('')+'</div>'}
+  return`<div class="top"><h2>${T().stationPrefix} ${s.name}</h2><button onclick="SEL=null;go()">${T().back}</button></div>
+  <div class="kp"><div class="k" style="background:#2563eb">${T().eggs}<b>${n(E)}</b></div><div class="k" style="background:#0d9488">${T().chicks}<b>${n(C)}</b></div><div class="k" style="background:#7c3aed">${T().hatchRate}<b>${f1(pc(C,E))}</b></div></div>
+  ${head(T().batchesTitle,'batches',SEL)}${tbl('batches',b)}`}
+ return head(T().stationsTitle,'st')+'<div class="sc">'+S.st.map(s=>{const b=sb(s.id),E=sum(b,'eggs'),C=sum(b,'chicks');
+  return`<div class="cd" style="${s.out?'opacity:.55':''}"><h3 style="font-size:18px;color:var(--t)">${s.name} ${s.out?`<span class="pill bad">${T().outBadge}</span>`:''}</h3><div>${T().eggs}: ${n(E)}</div><div>${T().chicks}: ${n(C)}</div><div style="margin:6px 0">${T().hatchRate}: ${rate(C,E)}</div><div>${b.length} ${T().batchCountSuffix}</div>
+  <div class="ac" style="margin-top:10px;flex-wrap:wrap"><button class="p" onclick="SEL='${s.id}';go()">${T().open}</button><button onclick="out('${s.id}')">${s.out?T().run:T().stop}</button><button onclick="frm('st','${s.id}')">✎</button><button class="d" onclick="del('st','${s.id}')">🗑</button></div></div>`}).join('')+'</div>'}
 const out=i=>{const s=S.st.find(x=>x.id==i);s.out=!s.out;save();go()};
 
-const medv=()=>head('الأدوية','meds')+tbl('meds',S.meds)+head('سجل الاستهلاك اليومي','medLog')+tbl('medLog',[...S.medLog].sort((a,b)=>b.date.localeCompare(a.date)))+head('سجل الوارد من الشركة','supply')+tbl('supply',[...S.supply].sort((a,b)=>b.date.localeCompare(a.date)));
-function nitv(){const i=nitInfo();return`<div class="kp" style="margin-top:6px"><div class="k" style="background:#0d9488">المتبقي (دورق)<b>${i.rem.toFixed(1)}</b></div><div class="k" style="background:#2563eb">متوسط الاستهلاك اليومي<b>${i.avg.toFixed(2)}</b></div><div class="k" style="background:${i.left!==null&&i.left<=7?'#dc2626':'#16a34a'}">يكفي لحوالي<b>${i.left===null?'-':Math.max(0,Math.floor(i.left))+' يوم'}</b></div></div>`+head('سجل النيتروجين','nit')+tbl('nit',[...S.nit].sort((a,b)=>b.date.localeCompare(a.date)))}
-const wkv=()=>head('العمال والإجازات','workers')+tbl('workers',S.workers);
-const invv=()=>head('الأصناف','inv')+'<div><input class="se" placeholder="بحث بالاسم أو الكود..." oninput="flt(this)">'+tbl('inv',S.inv)+'</div>'+head('سجل الصرف','issue')+tbl('issue',[...S.issue].sort((a,b)=>b.date.localeCompare(a.date)));
+const medv=()=>head(T().medsTitle,'meds')+tbl('meds',S.meds)+head(T().medLogTitle,'medLog')+tbl('medLog',[...S.medLog].sort((a,b)=>b.date.localeCompare(a.date)))+head(T().supplyTitle,'supply')+tbl('supply',[...S.supply].sort((a,b)=>b.date.localeCompare(a.date)));
+function nitv(){const i=nitInfo();return`<div class="kp" style="margin-top:6px"><div class="k" style="background:#0d9488">${T().nitRem}<b>${i.rem.toFixed(1)}</b></div><div class="k" style="background:#2563eb">${T().nitAvg}<b>${i.avg.toFixed(2)}</b></div><div class="k" style="background:${i.left!==null&&i.left<=7?'#dc2626':'#16a34a'}">${T().nitLeft}<b>${i.left===null?'-':Math.max(0,Math.floor(i.left))+' '+T().daysUnit}</b></div></div>`+head(T().nitLogTitle,'nit')+tbl('nit',[...S.nit].sort((a,b)=>b.date.localeCompare(a.date)))}
+const wkv=()=>head(T().workersTitle,'workers')+tbl('workers',S.workers);
+const invv=()=>head(T().invTitle,'inv')+`<div><input class="se" placeholder="${T().searchPh}" oninput="flt(this)">`+tbl('inv',S.inv)+'</div>'+head(T().issueTitle,'issue')+tbl('issue',[...S.issue].sort((a,b)=>b.date.localeCompare(a.date)));
 
 function repData(){
- const yrs=[...new Set(S.batches.map(b=>+b.date.slice(0,4)))].sort(),rows=MN.map((m,i)=>{const mm=String(i+1).padStart(2,'0'),B=S.batches.filter(b=>b.date.startsWith(YR+'-'+mm));
+ const mn=T().months,yrs=[...new Set(S.batches.map(b=>+b.date.slice(0,4)))].sort(),rows=mn.map((m,i)=>{const mm=String(i+1).padStart(2,'0'),B=S.batches.filter(b=>b.date.startsWith(YR+'-'+mm));
   return{m,per:S.st.map(s=>{const x=B.filter(b=>b.st==s.id);return[sum(x,'eggs'),sum(x,'chicks')]}),E:sum(B,'eggs'),C:sum(B,'chicks')}});
  return{yrs,rows}}
 function rep(){
  const{yrs,rows}=repData(),TE=sum(rows,'E'),TC=sum(rows,'C'),tp=S.st.map((s,i)=>[rows.reduce((a,r)=>a+r.per[i][0],0),rows.reduce((a,r)=>a+r.per[i][1],0)]);
  const ys=[...new Set([...yrs,YR])].sort();
- return`<div class="top"><h2>الجرد الشهري والسنوي</h2><div class="ac"><select onchange="YR=+this.value;go()" style="width:auto;margin:0">${ys.map(y=>`<option ${y==YR?'selected':''}>${y}</option>`).join('')}</select><button onclick="csv()">تصدير Excel</button><button onclick="print()">طباعة</button></div></div>
- <div class="tw"><table><tr><th>الشهر${S.st.map(s=>`<th>${s.name}<br><small>بيض / كتاكيت</small>`).join('')}<th>إجمالي البيض<th>إجمالي الكتاكيت<th>نسبة الفقس</tr>
+ return`<div class="top"><h2>${T().repTitle}</h2><div class="ac"><select onchange="YR=+this.value;go()" style="width:auto;margin:0">${ys.map(y=>`<option ${y==YR?'selected':''}>${y}</option>`).join('')}</select><button onclick="csv()">${T().exportCsv}</button><button onclick="print()">${T().print}</button></div></div>
+ <div class="tw"><table><tr><th>${T().monthCol}${S.st.map(s=>`<th>${s.name}<br><small>${T().eggsChicksSub}</small>`).join('')}<th>${T().totalEggs}<th>${T().totalChicks}<th>${T().hatchRate}</tr>
  ${rows.map(r=>`<tr><td>${r.m}${r.per.map(p=>`<td>${p[0]?n(p[0])+' / '+n(p[1]):'-'}`).join('')}<td>${n(r.E)}<td>${n(r.C)}<td>${r.E?rate(r.C,r.E):'-'}</tr>`).join('')}
- <tr class="tot"><td>إجمالي ${YR}${tp.map(p=>`<td>${n(p[0])} / ${n(p[1])}`).join('')}<td>${n(TE)}<td>${n(TC)}<td>${f1(pc(TC,TE))}</tr></table></div>`}
+ <tr class="tot"><td>${T().totalPrefix} ${YR}${tp.map(p=>`<td>${n(p[0])} / ${n(p[1])}`).join('')}<td>${n(TE)}<td>${n(TC)}<td>${f1(pc(TC,TE))}</tr></table></div>`}
 function csv(){
- const{rows}=repData(),h=['الشهر',...S.st.flatMap(s=>[s.name+' بيض',s.name+' كتاكيت']),'إجمالي البيض','إجمالي الكتاكيت','نسبة الفقس %'],L=[h,...rows.map(r=>[r.m,...r.per.flat(),r.E,r.C,r.E?pc(r.C,r.E).toFixed(1):0])];
+ const{rows}=repData(),h=[T().monthCol,...S.st.flatMap(s=>[s.name+' '+T().eggs,s.name+' '+T().chicks]),T().totalEggs,T().totalChicks,T().hatchRate+' %'],L=[h,...rows.map(r=>[r.m,...r.per.flat(),r.E,r.C,r.E?pc(r.C,r.E).toFixed(1):0])];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='hatchery-'+YR+'.csv';a.click()}
 
 function renderFooter(){
  const el=$('#sync-st');
- if(el)el.textContent=syncStatus;
+ if(el)el.textContent=getSyncText();
 }
 
 const VW={dash,st:stv,med:medv,nit:nitv,wk:wkv,inv:invv,rep};
 function go(){
- $('#nav').innerHTML=TABS.map(t=>`<button class="${V==t[0]?'on':''}" style="background:${t[2]}" onclick="V='${t[0]}';SEL=null;go()">${t[1]}</button>`).join('');
- $('#app').innerHTML=VW[V]()+`<div class="lg" id="sync-st">${syncStatus}</div>`;
- $('#dt').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
+ applyLangDirection();
+ $('#dt').textContent=new Date().toLocaleDateString(T().locale,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ if(!unlocked){renderLock();return;}
+ $('#nav').style.display='';
+ $('#logout-btn').style.display='';
+ $('#nav').innerHTML=TAB_META.map(([k,col])=>`<button class="${V==k?'on':''}" style="background:${col}" onclick="V='${k}';SEL=null;go()">${T().tabs[k]}</button>`).join('');
+ $('#app').innerHTML=VW[V]()+`<div class="lg" id="sync-st">${getSyncText()}</div>`;
+}
 go();
 </script>
 </body>
