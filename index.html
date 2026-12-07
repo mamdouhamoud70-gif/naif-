@@ -58,15 +58,46 @@ input,select{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px
 <nav id="nav"></nav>
 <main id="app"></main>
 <div id="m"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const $=s=>document.querySelector(s),n=x=>(+x||0).toLocaleString('en-US'),pc=(a,b)=>b>0?a/b*100:0,f1=x=>x.toFixed(1)+'%';
-const id=()=>Math.random().toString(36).slice(2,9),today=new Date().toISOString().slice(0,10);
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),today=new Date().toISOString().slice(0,10);
 const addD=(d,k)=>d?new Date(+new Date(d)+k*864e5).toISOString().slice(0,10):'';
 const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
-/* ---------- storage (this is the only part to swap for Firebase) ---------- */
-let S;try{S=JSON.parse(localStorage.getItem('hm'))}catch(e){}
+/* ---------- Firebase Realtime Database storage ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyD6WANZsXXIJhxvXRZn0TgZIe2kb4G6mXI",
+  authDomain: "naif-hatchery-71d0e.firebaseapp.com",
+  databaseURL: "https://naif-hatchery-71d0e-default-rtdb.firebaseio.com",
+  projectId: "naif-hatchery-71d0e",
+  storageBucket: "naif-hatchery-71d0e.firebasestorage.app",
+  messagingSenderId: "198484607364",
+  appId: "1:198484607364:web:c62c456992061e5722ddd1",
+  measurementId: "G-8YQNZ1SRWT"
+};
+firebase.initializeApp(firebaseConfig);
+const dbRef = firebase.database().ref('naifHatcheryData');
+
+const LIST_KEYS = ['st','batches','meds','supply','medLog','nit','workers','inv','issue'];
+const normalizeState = d => {
+  const base = seed();
+  if(!d || typeof d !== 'object') return base;
+  const out = {...base, ...d};
+  LIST_KEYS.forEach(k => {
+    const v = out[k];
+    if(Array.isArray(v)) out[k] = v.filter(Boolean);
+    else if(v && typeof v === 'object') out[k] = Object.values(v).filter(Boolean);
+    else out[k] = [];
+  });
+  return out;
+};
+
+let S;
+try{S=normalizeState(JSON.parse(localStorage.getItem('hm')))}catch(e){}
 function seed(){
  const st=['P1','P3','P4','P5'].map(x=>({id:id(),name:x})),P={};st.forEach(s=>P[s.name]=s.id);
  const b=(s,date,age,eggs,chicks,fert)=>({id:id(),st:P[s],date,age,eggs,chicks,fert});
@@ -81,7 +112,37 @@ function seed(){
  inv:[{id:id(),code:'896767',name:'CO2 SENSOR',cat:'حساسات',loc:'مخزن 1',qty:12},{id:id(),code:'B12',name:'BATTERY 12V 5AH',cat:'كهرباء',loc:'مخزن 2',qty:2}],
  issue:[{id:id(),date:'2026-05-24',code:'B12',qty:1,by:'Arone'}]}}
 if(!S)S=seed();
-const save=()=>{try{localStorage.setItem('hm',JSON.stringify(S))}catch(e){}};
+
+let syncStatus = 'جاري المزامنة مع Firebase...';
+let ignoreNextRemote = false;
+
+function save(){
+  try{localStorage.setItem('hm',JSON.stringify(S))}catch(e){}
+  syncStatus = 'جاري الحفظ في Firebase...';
+  ignoreNextRemote = true;
+  dbRef.set(S).then(()=>{
+    syncStatus = 'متصل ومحدّث مع Firebase Realtime Database';
+    setTimeout(()=>{ignoreNextRemote = false;}, 300);
+    renderFooter();
+  }).catch(()=>{
+    syncStatus = 'تعذر الحفظ في Firebase (محفوظ محلياً مؤقتاً)';
+    ignoreNextRemote = false;
+    renderFooter();
+  });
+}
+
+dbRef.on('value', snap => {
+  if(ignoreNextRemote) return;
+  const val = snap.val();
+  if(val){
+    S = normalizeState(val);
+    try{localStorage.setItem('hm',JSON.stringify(S))}catch(e){}
+    syncStatus = 'متصل ومحدّث مع Firebase Realtime Database';
+    go();
+  }else{
+    dbRef.set(S);
+  }
+});
 
 /* ---------- field definitions ---------- */
 const F={
@@ -196,10 +257,15 @@ function csv(){
  const{rows}=repData(),h=['الشهر',...S.st.flatMap(s=>[s.name+' بيض',s.name+' كتاكيت']),'إجمالي البيض','إجمالي الكتاكيت','نسبة الفقس %'],L=[h,...rows.map(r=>[r.m,...r.per.flat(),r.E,r.C,r.E?pc(r.C,r.E).toFixed(1):0])];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='hatchery-'+YR+'.csv';a.click()}
 
+function renderFooter(){
+ const el=$('#sync-st');
+ if(el)el.textContent=syncStatus;
+}
+
 const VW={dash,st:stv,med:medv,nit:nitv,wk:wkv,inv:invv,rep};
 function go(){
  $('#nav').innerHTML=TABS.map(t=>`<button class="${V==t[0]?'on':''}" style="background:${t[2]}" onclick="V='${t[0]}';SEL=null;go()">${t[1]}</button>`).join('');
- $('#app').innerHTML=VW[V]()+'<div class="lg">البيانات محفوظة حالياً في هذا المتصفح فقط. الربط بقاعدة بيانات مشتركة هو الخطوة التالية.</div>';
+ $('#app').innerHTML=VW[V]()+`<div class="lg" id="sync-st">${syncStatus}</div>`;
  $('#dt').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
 go();
 </script>
