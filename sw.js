@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hatchery-cache-v3';
+const CACHE_NAME = 'hatchery-cache-v4';
 const URLS_TO_CACHE = [
   './index.html',
   './app.html',
